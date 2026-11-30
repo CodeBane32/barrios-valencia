@@ -132,7 +132,7 @@ export function mountGame(root: HTMLElement, cityData: CityData, onCityChange: (
           <footer class="map-footer">
             <div class="map-legend" aria-label="Colores de corrección">
               <span class="legend-correct">Barrio correcto</span>
-              <span class="legend-incorrect">Elegido por error</span>
+              <span class="legend-incorrect">Fallos anteriores</span>
             </div>
             <span class="map-sources">
               ${city.attribution.map(({ href, label }) => `<a href="${href}" target="_blank" rel="noopener noreferrer">${label}</a>`).join(' · ')}

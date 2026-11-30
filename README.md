@@ -6,7 +6,7 @@ Juego en español para localizar barrios en un mapa mudo. Antes de empezar, elig
 
 Al terminar puedes consultar tus fallos y volver a jugar solo con esos barrios. Los ríos, lagos y demás superficies de la capa cartográfica de cada ciudad usan el mismo verde del Túria.
 
-Los barrios elegidos por error quedan en ámbar durante la ronda. Al acertar un barrio, queda en verde aunque antes se haya elegido por error. Las marcas se limpian al empezar otra ronda.
+Los barrios elegidos por error se muestran en rojo durante la corrección y pasan a ámbar al avanzar. Al acertar un barrio, queda en verde aunque antes se haya elegido por error. Las marcas se limpian al empezar otra ronda.
 
 En València, el encuadre general con todas las zonas abarca desde los Poblados del Norte hasta Castellar-l’Oliveral. Desplaza el mapa hacia el sur para llegar a Pinedo, el Saler, el Palmar y el Perellonet. En Madrid, el encuadre general abarca todo el municipio.
 

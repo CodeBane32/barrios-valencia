@@ -60,8 +60,10 @@ const mistakeStyle: PathOptions = {
 };
 
 const incorrectStyle: PathOptions = {
-  ...mistakeStyle,
+  ...neighborhoodStyle,
+  color: "#fff8f1",
   weight: 2,
+  fillColor: "#c85248",
 };
 
 const inactiveStyle: PathOptions = {

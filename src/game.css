@@ -444,9 +444,9 @@ body {
 }
 
 .round-status[data-outcome="incorrect"] {
-  background: #fff3da;
-  border-inline-start-color: #bd7f2e;
-  color: #573916;
+  background: #fff0ec;
+  border-inline-start-color: #c85248;
+  color: #6d302a;
 }
 
 .results-view {
