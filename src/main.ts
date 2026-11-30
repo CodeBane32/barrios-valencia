@@ -1,4 +1,4 @@
-import { cities, loadCity } from './cities';
+import { cities, cityTitle, loadCity } from './cities';
 import { mountGame } from './game';
 import type { CityDefinition } from './types';
 import './startup.css';
@@ -36,7 +36,7 @@ function start(root: HTMLElement): void {
       const data = await loadCity(city, request.signal);
       if (request.signal.aborted) return;
 
-      document.title = `Barrios de ${city.name}`;
+      document.title = cityTitle(city);
       disposeGame = mountGame(root, data, selectCity);
       if (focusPicker) root.querySelector<HTMLSelectElement>('select[name="city"]')?.focus({ preventScroll: true });
     } catch (error) {

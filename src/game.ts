@@ -1,4 +1,4 @@
-import { cities } from './cities';
+import { cities, cityTitle } from './cities';
 import { createNeighborhoodMap } from './map';
 import type { CityData } from './types';
 import { groupNeighborhoods } from './zones';
@@ -41,6 +41,9 @@ function formatTime(milliseconds: number): string {
 
 export function mountGame(root: HTMLElement, cityData: CityData, onCityChange: (id: string) => void): () => void {
   const { city, neighborhoods: data } = cityData;
+  const singular = city.units?.singular ?? 'barrio';
+  const plural = city.units?.plural ?? 'barrios';
+  const pluralHeading = plural[0].toUpperCase() + plural.slice(1);
   const neighborhoods = data.features.map((feature) => feature.properties);
   const neighborhoodsById = new Map(neighborhoods.map((neighborhood) => [neighborhood.id, neighborhood]));
   const zones = groupNeighborhoods(data, city.zoneCut);
@@ -48,16 +51,16 @@ export function mountGame(root: HTMLElement, cityData: CityData, onCityChange: (
   root.innerHTML = `
     <main class="neighborhood-game" data-screen="intro">
       <header class="game-header">
-        <h1>Barrios de ${city.name}</h1>
-        <p>Aprende a localizar los barrios de la ciudad, uno a uno.</p>
+        <h1>${cityTitle(city)}</h1>
+        <p>Aprende a localizar los ${plural} de la ciudad, uno a uno.</p>
       </header>
 
       <div class="game-layout">
         <section class="game-panel" aria-label="Partida">
           <section class="game-view intro-view">
             <div class="intro-copy">
-              <h2 tabindex="-1">¿Dónde está cada barrio?</h2>
-              <p>Elige las zonas de la partida y localiza sus barrios en el mapa.</p>
+              <h2 tabindex="-1">¿Dónde está cada ${singular}?</h2>
+              <p>${city.units?.description ?? 'Elige las zonas de la partida y localiza sus barrios en el mapa.'}</p>
             </div>
             <div class="setup-controls">
               <label class="city-picker">Ciudad
@@ -71,7 +74,7 @@ export function mountGame(root: HTMLElement, cityData: CityData, onCityChange: (
                   ${zones.map(({ id, label, neighborhoodIds }) => `
                     <label class="zone-option">
                       <input type="checkbox" name="zone" value="${id}" checked>
-                      <span>${label}<small>${neighborhoodIds.size} barrios</small></span>
+                      <span>${label}<small>${neighborhoodIds.size} ${plural}</small></span>
                     </label>
                   `).join('')}
                 </div>
@@ -88,9 +91,9 @@ export function mountGame(root: HTMLElement, cityData: CityData, onCityChange: (
               <span data-role="progress-text"></span>
               <span class="round-time"><span class="visually-hidden">Tiempo transcurrido </span><span data-role="clock">00:00</span></span>
             </div>
-            <progress class="round-progress" aria-label="Barrios respondidos" value="0" max="1"></progress>
+            <progress class="round-progress" aria-label="Preguntas respondidas" value="0" max="1"></progress>
             <div class="round-prompt">
-              <p class="game-label">Localiza este barrio</p>
+              <p class="game-label">Localiza este ${singular}</p>
               <h2 data-role="question" tabindex="-1" aria-live="polite" aria-atomic="true"></h2>
             </div>
             <div class="round-status" role="status" aria-atomic="true"></div>
@@ -106,7 +109,7 @@ export function mountGame(root: HTMLElement, cityData: CityData, onCityChange: (
               <div><dt>Tiempo</dt><dd data-role="final-time"></dd></div>
             </dl>
             <div class="results-mistakes" hidden>
-              <h3>Barrios fallados</h3>
+              <h3>${city.units ? 'Errores de la partida' : 'Barrios fallados'}</h3>
               <ol class="mistake-list" tabindex="0"></ol>
             </div>
             <div class="results-actions">
@@ -119,7 +122,7 @@ export function mountGame(root: HTMLElement, cityData: CityData, onCityChange: (
 
         <section class="cartography" aria-labelledby="map-heading">
           <header class="map-header">
-            <h2 id="map-heading">Mapa de barrios</h2>
+            <h2 id="map-heading">Mapa de ${plural}</h2>
             <div class="map-header-actions">
               <span data-role="map-count"></span>
               <button class="map-fullscreen-button" data-action="fullscreen" type="button"
@@ -131,8 +134,8 @@ export function mountGame(root: HTMLElement, cityData: CityData, onCityChange: (
           <div class="game-map" id="neighborhood-map"></div>
           <footer class="map-footer">
             <div class="map-legend" aria-label="Colores de corrección">
-              <span class="legend-correct">Barrio correcto</span>
-              <span class="legend-incorrect">Barrios revelados</span>
+              <span class="legend-correct">Acierto</span>
+              <span class="legend-incorrect">${pluralHeading} revelados</span>
             </div>
             <span class="map-sources">
               ${city.attribution.map(({ href, label }) => `<a href="${href}" target="_blank" rel="noopener noreferrer">${label}</a>`).join(' · ')}
@@ -171,7 +174,7 @@ export function mountGame(root: HTMLElement, cityData: CityData, onCityChange: (
   const zoneOptions = Array.from(root.querySelectorAll<HTMLInputElement>('input[name="zone"]'));
   const cityPicker = element<HTMLSelectElement>('select[name="city"]');
 
-  element('[data-role="map-count"]').textContent = `${neighborhoods.length} barrios`;
+  element('[data-role="map-count"]').textContent = `${neighborhoods.length} ${plural}`;
 
   let round: Round | null = null;
   let awaitingAnswer = false;
@@ -195,7 +198,7 @@ export function mountGame(root: HTMLElement, cityData: CityData, onCityChange: (
     selectedNeighborhoods = neighborhoods.filter(({ id }) => chosenIds.has(id));
     const count = selectedNeighborhoods.length;
     startButton.disabled = count === 0;
-    zoneSummary.textContent = count ? `${count} barrios en la partida` : 'Elige al menos una zona';
+    zoneSummary.textContent = count ? `${count} ${plural} en la partida` : 'Elige al menos una zona';
     map.setNeighborhoods(chosenIds);
   }
 
@@ -322,7 +325,7 @@ export function mountGame(root: HTMLElement, cityData: CityData, onCityChange: (
     feedback.dataset.outcome = correct ? 'correct' : 'incorrect';
     feedback.textContent = correct
       ? 'Correcto'
-      : `Has señalado ${selected.nombre}. El barrio correcto es ${expected.nombre}.`;
+      : `Has señalado ${selected.nombre}. El ${singular} correcto es ${expected.nombre}.`;
     showMapFeedback(activeRound, expected.id, correct ? undefined : selected.id);
 
     const feedbackDuration = correct ? 1050 : 2200;
@@ -382,7 +385,7 @@ export function mountGame(root: HTMLElement, cityData: CityData, onCityChange: (
     if (round) startRound(round.mistakes.map(({ expected }) => expected));
   });
   element('.zone-picker').addEventListener('change', updateZoneSelection);
-  zoneSummary.textContent = `${selectedNeighborhoods.length} barrios en la partida`;
+  zoneSummary.textContent = `${selectedNeighborhoods.length} ${plural} en la partida`;
 
   return () => {
     document.removeEventListener('fullscreenchange', onFullscreenChange);

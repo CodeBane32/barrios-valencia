@@ -2,7 +2,7 @@
 
 [Jugar en GitHub Pages](https://codebane32.github.io/barrios-valencia/)
 
-Juego en español para localizar barrios en un mapa mudo. Antes de empezar, elige una ciudad y una o varias zonas. València tiene 87 barrios y Madrid, 131. El mapa encuadra los barrios elegidos y los demás quedan atenuados. «Nueva partida» conserva la selección y «Cambiar ciudad o zonas» vuelve al selector.
+Juego en español para localizar barrios en un mapa mudo. Puedes elegir València (87 barrios), Madrid (131), Barcelona (73), Sevilla (108) y Zaragoza (15 distritos urbanos y 14 barrios rurales). Elige una o varias zonas antes de empezar. El mapa encuadra las divisiones elegidas y atenúa las restantes. «Nueva partida» conserva la selección y «Cambiar ciudad o zonas» vuelve al selector.
 
 Al terminar puedes consultar tus fallos y volver a jugar solo con esos barrios. Los ríos, lagos y demás superficies de la capa cartográfica de cada ciudad usan el mismo verde del Túria.
 
@@ -38,7 +38,7 @@ La rama `codigo` registra los cambios del código fuente, los datos y la documen
 
 ## Datos y nuevas ciudades
 
-Para añadir una ciudad, registra su identificador, nombre y fuentes en `src/cities.ts`. Crea `public/data/<identificador>/barrios.geojson` y `agua.geojson` con coordenadas WGS 84. Los barrios necesitan un `id` único, un `nombre` y una geometría poligonal. Las superficies de agua también son polígonos. El juego calcula automáticamente cuatro zonas con tamaños que difieren como máximo en un barrio. Puedes configurar un encuadre específico o conservar cortes geográficos anteriores como en València. [Fuentes y actualización](DATA.md)
+Para añadir una ciudad, registra su identificador, nombre y fuentes en `src/cities.ts`. Crea `public/data/<identificador>/barrios.geojson` y `agua.geojson` con coordenadas WGS 84. Los barrios necesitan un `id` único, un `nombre` y una geometría poligonal. Las superficies de agua también son polígonos. El juego calcula automáticamente cuatro zonas con tamaños que difieren como máximo en un barrio. Puedes configurar las etiquetas de las divisiones administrativas, un encuadre específico o cortes geográficos como en València. [Fuentes y actualización](DATA.md)
 
 ## Comprobaciones
 
@@ -46,5 +46,6 @@ Para añadir una ciudad, registra su identificador, nombre y fuentes en `src/cit
 - Chrome en escritorio. Encuadre general, desplazamiento y selección en el Perellonet, acierto, fallo, doble clic con un solo intento, clic exterior, arrastre, zoom y restablecimiento. Abandono sin responder y durante la corrección, recuentos, repaso, última corrección y cronómetro, incluido un salto de tiempo simulado.
 - Ronda completa con los 87 barrios sin repeticiones. Selección de las dos piezas de Mauella con la misma identidad.
 - Chrome con emulación táctil a 390 × 844. Nombre visible, toque exterior, pinza sin consumir intento y selección de la Seu tras ampliar el mapa.
+- Barcelona, Sevilla y Zaragoza. Rondas completas con 73, 108 y 29 preguntas únicas, respectivamente. Selector, cuatro zonas, acierto, fallo y repaso verificados con ratón y con toques emulados.
 
 La prueba móvil se realizó con emulación. Quedan sin verificar los dispositivos físicos y otros navegadores.

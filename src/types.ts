@@ -21,6 +21,11 @@ export interface ZoneCut {
 export interface CityDefinition {
   id: string;
   name: string;
+  units?: {
+    singular: string;
+    plural: string;
+    description: string;
+  };
   overview?: CityOverview;
   zoneCut?: ZoneCut;
   attribution: readonly { label: string; href: string }[];

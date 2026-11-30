@@ -24,7 +24,40 @@ export const cities: readonly CityDefinition[] = [
       { label: 'Ayuntamiento de Madrid · Masas de agua', href: 'https://geoportal.madrid.es/IDEAM_WBGEOPORTAL/dataset.iam?id=GRANDES_AREAS_INFRAESTRUCTURAS' },
     ],
   },
+  {
+    id: 'barcelona',
+    name: 'Barcelona',
+    attribution: [
+      { label: 'Ajuntament de Barcelona · CC BY 4.0', href: 'https://datos.gob.es/es/catalogo/l01080193-unidades-administrativas-de-la-ciudad-de-barcelona' },
+      { label: 'ICGC · Hidrografía · CC BY 4.0', href: 'https://www.icgc.cat/es/Geoinformacion-y-mapas/Datos-y-productos/Geoinformacion-cartografica/Referencial-Topografico-Territorial' },
+    ],
+  },
+  {
+    id: 'sevilla',
+    name: 'Sevilla',
+    attribution: [
+      { label: 'Gerencia de Urbanismo y Medio Ambiente de Sevilla', href: 'https://www.urbanismosevilla.org/areas/sostenibilidad-innovacion/ide/geoportal-2' },
+    ],
+  },
+  {
+    id: 'zaragoza',
+    name: 'Zaragoza',
+    units: {
+      singular: 'distrito o barrio',
+      plural: 'distritos y barrios',
+      description: 'Elige las zonas de juego entre los 15 distritos urbanos y los 14 barrios rurales.',
+    },
+    attribution: [
+      { label: 'Ayuntamiento de Zaragoza · Juntas Municipales y Vecinales', href: 'https://www.zaragoza.es/web/espacio-de-datos/servicio/catalogo/3964' },
+      { label: 'Ayuntamiento de Zaragoza · Hidrografía', href: 'https://www.zaragoza.es/web/espacio-de-datos/servicio/catalogo/6314' },
+    ],
+  },
 ];
+
+export function cityTitle(city: CityDefinition): string {
+  const units = city.units?.plural ?? 'barrios';
+  return `${units[0].toUpperCase()}${units.slice(1)} de ${city.name}`;
+}
 
 export async function loadCity(city: CityDefinition, signal: AbortSignal): Promise<CityData> {
   async function loadCollection<T>(file: string): Promise<T> {
@@ -42,7 +75,7 @@ export async function loadCity(city: CityDefinition, signal: AbortSignal): Promi
     loadCollection<NeighborhoodCollection>('barrios'),
     loadCollection<WaterCollection>('agua'),
   ]);
-  if (!neighborhoods.features.length) throw new Error(`No hay barrios de ${city.name} disponibles.`);
+  if (!neighborhoods.features.length) throw new Error(`El mapa de ${city.name} está vacío.`);
 
   return { city, neighborhoods, water };
 }

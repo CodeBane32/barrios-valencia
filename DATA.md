@@ -55,3 +55,35 @@ python -m pip install "shapely>=2.1" pyproj
 python scripts/update-madrid.py
 pnpm build
 ```
+
+## Barcelona
+
+Los 73 barrios proceden de la distribución `BarcelonaCiutat_Barris.json`, publicada por el Ajuntament de Barcelona y actualizada el 12 de noviembre de 2024. Se conservan `codi_barri`, `nom_barri` en catalán y `geometria_wgs84`. La costa mediterránea y el agua interior proceden de la capa poligonal 13 del Referencial Topográfico Territorial del Institut Cartogràfic i Geològic de Catalunya. Se excluyen piscinas. La lámina marina conserva la costa y la zona portuaria, y se prolonga mar adentro para que el borde de las hojas cartográficas quede fuera del encuadre. Ambas fuentes se distribuyen bajo CC BY 4.0. [Barrios del Ajuntament](https://datos.gob.es/es/catalogo/l01080193-unidades-administrativas-de-la-ciudad-de-barcelona) · [Hidrografía del ICGC](https://maps.icgc.cat/vector03/rest/services/RTT/Referencial_Topogr%C3%A0fic_Territorial/MapServer/13) · [Licencia ICGC](https://www.icgc.cat/es/El-ICGC/Informacion-publica/Transparencia/Reutilizacion-de-la-informacion)
+
+## Sevilla
+
+Los 108 barrios proceden de la capa «Barrios» del servicio de descarga de la Gerencia de Urbanismo y Medio Ambiente del Ayuntamiento de Sevilla. Se conservan el identificador `FID` de esa capa y el nombre `BARRIO`. El Guadalquivir, la dársena y los canales proceden de la capa poligonal `Rio_Canal` de la cartografía de la misma Gerencia. [Capa de barrios](https://map4.urbanismosevilla.org/sci/rest/services/Descarga/MapaDescarga/MapServer/8) · [Capa de agua](https://map1.urbanismosevilla.org/TeamRocket01/rest/services/CARTO2D/CARTOGU_WGS84/MapServer/10) · [Reutilización de datos espaciales abiertos](https://www.urbanismosevilla.org/areas/sostenibilidad-innovacion/ide/portal-de-datos-abiertos)
+
+## Zaragoza
+
+El mapa incluye los 15 distritos urbanos y los 14 barrios rurales de la capa «Juntas Municipales y Vecinales» del Ayuntamiento de Zaragoza. Se conserva el campo `codigo` y se excluye el registro de baja de Villamayor de Gállego. Las abreviaturas y las grafías de algunos nombres se ajustan al inventario municipal de distritos. Las capas municipales «Ríos» y «Zona menor de agua» aportan el Ebro, el Gállego, el Huerva, el Canal Imperial y otras superficies. [Juntas Municipales y Vecinales](https://www.zaragoza.es/web/espacio-de-datos/servicio/catalogo/3964) · [Inventario de distritos](https://www.zaragoza.es/web/espacio-de-datos/servicio/catalogo/3962) · [Ríos](https://www.zaragoza.es/web/espacio-de-datos/servicio/catalogo/6314) · [Zona menor de agua](https://www.zaragoza.es/web/espacio-de-datos/servicio/catalogo/5482) · [Condiciones de reutilización](https://www.zaragoza.es/sede/portal/aviso-legal)
+
+## Actualización de Barcelona, Sevilla y Zaragoza
+
+Con Python 3.10 o posterior y `curl` en el PATH, ejecuta el actualizador para las ciudades que quieras refrescar. Comprueba los recuentos, los códigos y los nombres. Todas las capas quedan en WGS 84. Las superficies de agua se simplifican con una tolerancia de 2 metros y se recortan a los límites del juego, con la excepción de la lámina marina de Barcelona.
+
+```sh
+python -m pip install "shapely>=2.1" pyproj
+python scripts/update-cities.py barcelona
+python scripts/update-cities.py sevilla
+python scripts/update-cities.py zaragoza
+pnpm build
+```
+
+Puedes usar `--source-dir ruta/a/descargas` para regenerar una ciudad sin conexión. El directorio debe contener los archivos originales indicados en el script.
+
+| Ciudad | Archivos de origen |
+| --- | --- |
+| Barcelona | `barcelona-barris.json`, `bcn-water.json`, `bcn-sea.json` |
+| Sevilla | `sevilla.json`, `sevilla-water.json` |
+| Zaragoza | `zaragoza.json`, `zaragoza-water.json`, `zaragoza-minor-water.json` |
