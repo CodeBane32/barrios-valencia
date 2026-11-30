@@ -34,7 +34,7 @@ interface NeighborhoodHighlights {
   correctId?: string;
   incorrectId?: string;
   correctIds?: ReadonlySet<string>;
-  mistakeIds?: ReadonlySet<string>;
+  revealedIds?: ReadonlySet<string>;
 }
 
 const neighborhoodStyle: PathOptions = {
@@ -276,11 +276,11 @@ export function createNeighborhoodMap(
     fitView(defaultBounds(), animate);
   }
 
-  function setHighlights({ correctId, incorrectId, correctIds, mistakeIds }: NeighborhoodHighlights = {}): void {
+  function setHighlights({ correctId, incorrectId, correctIds, revealedIds }: NeighborhoodHighlights = {}): void {
     for (const [id, path] of paths) {
       const inactive = activeNeighborhoods !== undefined && !activeNeighborhoods.has(id);
       const solved = !inactive && correctIds?.has(id) === true;
-      const mistaken = !inactive && (id === incorrectId || mistakeIds?.has(id) === true);
+      const revealed = !inactive && revealedIds?.has(id) === true;
       let style = inactive ? inactiveStyle : neighborhoodStyle;
       if (id === correctId) {
         style = correctStyle;
@@ -288,13 +288,13 @@ export function createNeighborhoodMap(
         style = incorrectStyle;
       } else if (solved) {
         style = correctStyle;
-      } else if (mistaken) {
+      } else if (revealed) {
         style = mistakeStyle;
       }
       path.setStyle(style);
       const element = path.getElement();
       element?.classList.toggle("neighborhood-inactive", inactive);
-      element?.classList.toggle("neighborhood-mistake", mistaken);
+      element?.classList.toggle("neighborhood-revealed", revealed);
       element?.classList.toggle("neighborhood-solved", solved);
       outlines.get(id)?.setStyle({ color: style.color, weight: style.weight });
     }
