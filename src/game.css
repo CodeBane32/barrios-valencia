@@ -418,6 +418,17 @@ body {
   padding: 1.35rem 0 0.35rem;
 }
 
+.round-prompt h2 {
+  --question-font-size: clamp(2rem, 3.35vw, 3.1rem);
+  block-size: calc(var(--question-font-size) * 2.06);
+  overflow: auto;
+  font-size: var(--question-font-size);
+}
+
+.round-prompt h2[data-long-name] {
+  font-size: min(var(--question-font-size), 1.65rem);
+}
+
 .game-label {
   margin: 0 0 0.5rem;
   font-size: 0.84rem;
@@ -427,6 +438,8 @@ body {
 
 .round-status {
   align-self: start;
+  block-size: calc(3lh + 1.4rem);
+  overflow: auto;
   font-size: 0.93rem;
   line-height: 1.43;
   overflow-wrap: anywhere;
@@ -592,7 +605,7 @@ body {
   }
 
   .round-prompt h2 {
-    font-size: clamp(1.8rem, 6vw, 2.45rem);
+    --question-font-size: clamp(1.8rem, 6vw, 2.45rem);
   }
 
   .game-label {
@@ -601,6 +614,7 @@ body {
   }
 
   .round-status {
+    block-size: calc(3lh + 0.9rem);
     font-size: 0.85rem;
   }
 
@@ -738,7 +752,8 @@ body {
 }
 
 .neighborhood-game[data-fullscreen] .round-view h2 {
-  font-size: clamp(1.85rem, 3.4vw, 2.85rem);
+  --question-font-size: clamp(1.85rem, 3.4vw, 2.85rem);
+  align-content: safe end;
 }
 
 .neighborhood-game[data-fullscreen] .intro-view h2 {
@@ -748,6 +763,7 @@ body {
 .neighborhood-game[data-fullscreen] .round-status {
   grid-area: 1 / 3;
   align-self: center;
+  block-size: calc(3lh + 0.5rem);
   font-size: 1.05rem;
   padding-block: 0.25rem;
 }
@@ -784,13 +800,20 @@ body {
 
   .neighborhood-game[data-fullscreen] .round-status {
     grid-area: 2 / 1 / 3 / -1;
-  }
-
-  .neighborhood-game[data-fullscreen] .round-status:empty {
-    display: none;
+    font-size: 0.9rem;
   }
 
   .neighborhood-game[data-fullscreen] .intro-view {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 22.5rem) {
+  .round-prompt h2 {
+    block-size: calc(var(--question-font-size) * 2.4);
+  }
+
+  .round-prompt h2[data-long-name] {
+    font-size: min(var(--question-font-size), 1.5rem);
   }
 }

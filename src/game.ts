@@ -267,6 +267,7 @@ export function mountGame(root: HTMLElement, cityData: CityData, onCityChange: (
     const next = activeRound.questions[activeRound.answers];
     progressText.textContent = `${activeRound.answers + 1} de ${activeRound.questions.length}`;
     question.textContent = next.nombre;
+    question.toggleAttribute('data-long-name', next.nombre.length > 30);
     delete feedback.dataset.outcome;
     feedback.textContent = '';
     showMapFeedback(activeRound);
