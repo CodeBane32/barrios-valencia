@@ -1,5 +1,6 @@
+import { cities } from './cities';
 import { createNeighborhoodMap } from './map';
-import type { NeighborhoodCollection } from './types';
+import type { CityData } from './types';
 import { groupNeighborhoods } from './zones';
 import './game.css';
 
@@ -38,15 +39,16 @@ function formatTime(milliseconds: number): string {
   return `${minutesText}:${secondsText}`;
 }
 
-export function mountGame(root: HTMLElement, data: NeighborhoodCollection): void {
+export function mountGame(root: HTMLElement, cityData: CityData, onCityChange: (id: string) => void): () => void {
+  const { city, neighborhoods: data } = cityData;
   const neighborhoods = data.features.map((feature) => feature.properties);
   const neighborhoodsById = new Map(neighborhoods.map((neighborhood) => [neighborhood.id, neighborhood]));
-  const zones = groupNeighborhoods(data);
+  const zones = groupNeighborhoods(data, city.zoneCut);
 
   root.innerHTML = `
     <main class="neighborhood-game" data-screen="intro">
       <header class="game-header">
-        <h1>Barrios de València</h1>
+        <h1>Barrios de ${city.name}</h1>
         <p>Aprende a localizar los barrios de la ciudad, uno a uno.</p>
       </header>
 
@@ -57,17 +59,24 @@ export function mountGame(root: HTMLElement, data: NeighborhoodCollection): void
               <h2 tabindex="-1">¿Dónde está cada barrio?</h2>
               <p>Elige las zonas de la partida y localiza sus barrios en el mapa.</p>
             </div>
-            <fieldset class="zone-picker">
-              <legend>Zonas de juego</legend>
-              <div class="zone-grid">
-                ${zones.map(({ id, label, neighborhoodIds }) => `
-                  <label class="zone-option">
-                    <input type="checkbox" name="zone" value="${id}" checked>
-                    <span>${label}<small>${neighborhoodIds.size} barrios</small></span>
-                  </label>
-                `).join('')}
-              </div>
-            </fieldset>
+            <div class="setup-controls">
+              <label class="city-picker">Ciudad
+                <select name="city">
+                  ${cities.map(({ id, name }) => `<option value="${id}"${id === city.id ? ' selected' : ''}>${name}</option>`).join('')}
+                </select>
+              </label>
+              <fieldset class="zone-picker">
+                <legend>Zonas de juego</legend>
+                <div class="zone-grid">
+                  ${zones.map(({ id, label, neighborhoodIds }) => `
+                    <label class="zone-option">
+                      <input type="checkbox" name="zone" value="${id}" checked>
+                      <span>${label}<small>${neighborhoodIds.size} barrios</small></span>
+                    </label>
+                  `).join('')}
+                </div>
+              </fieldset>
+            </div>
             <div class="intro-actions">
               <p class="zone-summary" role="status"></p>
               <button class="game-button" data-action="start" type="button">Empezar partida</button>
@@ -103,7 +112,7 @@ export function mountGame(root: HTMLElement, data: NeighborhoodCollection): void
             <div class="results-actions">
               <button class="game-button" data-action="restart" type="button">Nueva partida</button>
               <button class="game-button secondary-button" data-action="review" type="button" hidden>Repasar errores</button>
-              <button class="game-button secondary-button" data-action="settings" type="button">Cambiar zonas</button>
+              <button class="game-button secondary-button" data-action="settings" type="button">Cambiar ciudad o zonas</button>
             </div>
           </section>
         </section>
@@ -126,11 +135,7 @@ export function mountGame(root: HTMLElement, data: NeighborhoodCollection): void
               <span class="legend-incorrect">Elegido por error</span>
             </div>
             <span class="map-sources">
-              Ajuntament de València ·
-              <a href="https://opendata.vlci.valencia.es/dataset/barris-barrios" target="_blank" rel="noopener noreferrer">Barrios</a> y
-              <a href="https://opendata.vlci.valencia.es/es/dataset/espais-verds-espacios-verdes" target="_blank" rel="noopener noreferrer">Espacios Verdes</a>
-              (CC BY 4.0)
-              · <a href="https://www.chj.es/es-es/Organismo/Paginas/avisolegal.aspx" target="_blank" rel="noopener noreferrer">Confederación Hidrográfica del Júcar</a>
+              ${city.attribution.map(({ href, label }) => `<a href="${href}" target="_blank" rel="noopener noreferrer">${label}</a>`).join(' · ')}
             </span>
           </footer>
         </section>
@@ -164,6 +169,7 @@ export function mountGame(root: HTMLElement, data: NeighborhoodCollection): void
   const startButton = element<HTMLButtonElement>('[data-action="start"]');
   const zoneSummary = element('.zone-summary');
   const zoneOptions = Array.from(root.querySelectorAll<HTMLInputElement>('input[name="zone"]'));
+  const cityPicker = element<HTMLSelectElement>('select[name="city"]');
 
   element('[data-role="map-count"]').textContent = `${neighborhoods.length} barrios`;
 
@@ -174,8 +180,9 @@ export function mountGame(root: HTMLElement, data: NeighborhoodCollection): void
   let resetViewTimeout: number | undefined;
   let selectedNeighborhoods = neighborhoods;
 
-  const map = createNeighborhoodMap(element('.game-map'), data, submitAnswer);
+  const map = createNeighborhoodMap(element('.game-map'), cityData, submitAnswer);
   map.setSelectionEnabled(false);
+  cityPicker.addEventListener('change', () => onCityChange(cityPicker.value));
 
   function updateZoneSelection(): void {
     const checkedZones = new Set(zoneOptions.filter((option) => option.checked).map((option) => option.value));
@@ -222,10 +229,14 @@ export function mountGame(root: HTMLElement, data: NeighborhoodCollection): void
   }
 
   fullscreenButton.addEventListener('click', () => void toggleFullscreen());
-  document.addEventListener('fullscreenchange', () => setFullscreen(document.fullscreenElement === game));
-  document.addEventListener('keydown', (event) => {
+  function onFullscreenChange(): void {
+    setFullscreen(document.fullscreenElement === game);
+  }
+  function onKeyDown(event: KeyboardEvent): void {
     if (event.key === 'Escape' && !document.fullscreenElement) setFullscreen(false);
-  });
+  }
+  document.addEventListener('fullscreenchange', onFullscreenChange);
+  document.addEventListener('keydown', onKeyDown);
 
   function elapsedTime(activeRound: Round): number {
     return (activeRound.stoppedAt ?? performance.now()) - activeRound.startedAt;
@@ -373,4 +384,14 @@ export function mountGame(root: HTMLElement, data: NeighborhoodCollection): void
   });
   element('.zone-picker').addEventListener('change', updateZoneSelection);
   zoneSummary.textContent = `${selectedNeighborhoods.length} barrios en la partida`;
+
+  return () => {
+    document.removeEventListener('fullscreenchange', onFullscreenChange);
+    document.removeEventListener('keydown', onKeyDown);
+    document.body.classList.remove('game-fullscreen-open');
+    window.clearInterval(clockInterval);
+    window.clearTimeout(feedbackTimeout);
+    window.clearTimeout(resetViewTimeout);
+    map.destroy();
+  };
 }

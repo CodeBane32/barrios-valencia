@@ -1,4 +1,4 @@
-"""Generate the game's Túria overlay from the municipal garden and CHJ downloads."""
+"""Generate València's water overlay from the municipal garden and CHJ downloads."""
 
 import argparse
 import json
@@ -32,36 +32,43 @@ def old_channel(garden_file):
     return connected.simplify(0.75, preserve_topology=True)
 
 
-def new_channel(archive_file):
+def chj_geometry(archive_file, layer, code):
     with ZipFile(archive_file) as archive:
-        river_path = next(name[:-4] for name in archive.namelist()
-                          if name.startswith("F2333C1045_") and name.endswith(".shp"))
-        source_crs = CRS.from_wkt(archive.read(river_path + ".prj").decode())
-        with shapefile.Reader(shp=archive.open(river_path + ".shp"),
-                              shx=archive.open(river_path + ".shx"),
-                              dbf=archive.open(river_path + ".dbf"),
+        path = next(name[:-4] for name in archive.namelist()
+                    if name.startswith(layer) and name.endswith(".shp"))
+        source_crs = CRS.from_wkt(archive.read(path + ".prj").decode())
+        with shapefile.Reader(shp=archive.open(path + ".shp"),
+                              shx=archive.open(path + ".shx"),
+                              dbf=archive.open(path + ".dbf"),
                               encoding="utf-8") as reader:
             parts = [
                 shape(item.shape.__geo_interface__)
                 for item in reader.iterShapeRecords(fields=["CodMasaAgu"])
-                if item.record["CodMasaAgu"] == "15-19"
+                if item.record["CodMasaAgu"] == code
             ]
     if not parts:
-        raise ValueError("No se encontró la masa 15-19 del nuevo cauce del Túria.")
+        raise ValueError(f"No se encontró la masa de agua {code}.")
 
-    axis = reproject(union_all(parts), source_crs, 25830)
+    return reproject(union_all(parts), source_crs, 25830)
+
+
+def new_channel(archive_file):
+    axis = chj_geometry(archive_file, "F2333C1045_", "15-19")
     # The municipal plan describes a nominal channel width of 200 m.
     return axis.buffer(100, cap_style="flat").simplify(2, preserve_topology=True)
 
 
-def clip_to_neighborhoods(channel, neighborhoods_file):
+def neighborhood_territory(neighborhoods_file):
     features = json.loads(neighborhoods_file.read_text(encoding="utf-8"))["features"]
-    # Clip in the same projection Leaflet uses to draw the neighborhood edges.
-    territory = union_all([
+    return union_all([
         make_valid(reproject(shape(item["geometry"]), 4326, 3857))
         for item in features
     ])
-    clipped = reproject(channel, 4326, 3857).intersection(territory)
+
+
+def clip_to_neighborhoods(geometry, territory):
+    # Clip in the same projection Leaflet uses to draw the neighborhood edges.
+    clipped = reproject(geometry, 25830, 3857).intersection(territory)
     if clipped.geom_type == "GeometryCollection":
         clipped = union_all([
             part for part in get_parts(clipped)
@@ -70,12 +77,12 @@ def clip_to_neighborhoods(channel, neighborhoods_file):
     return reproject(clipped, 3857, 4326)
 
 
-def feature(channel, geometry, source):
+def feature(kind, geometry, source):
     if geometry.is_empty or not geometry.is_valid or geometry.geom_type not in {"Polygon", "MultiPolygon"}:
-        raise ValueError(f"El cauce {channel} debe tener una geometría poligonal válida.")
+        raise ValueError(f"La capa {kind} debe tener una geometría poligonal válida.")
     return {
         "type": "Feature",
-        "properties": {"cauce": channel, "origen": source},
+        "properties": {"tipo": kind, "origen": source, "stroke": kind == "antiguo"},
         "geometry": mapping(geometry),
     }
 
@@ -95,14 +102,16 @@ def main():
     parser.add_argument("chj_zip", type=Path)
     arguments = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
+    territory = neighborhood_territory(root / "public/data/valencia/barrios.geojson")
     ancient = reproject(old_channel(arguments.garden), 25830, 4326)
-    modern = reproject(new_channel(arguments.chj_zip), 25830, 4326)
-    modern = clip_to_neighborhoods(modern, root / "public/data/barrios.geojson")
+    modern = clip_to_neighborhoods(new_channel(arguments.chj_zip), territory)
+    lagoon = clip_to_neighborhoods(chj_geometry(arguments.chj_zip, "F2333C1042_", "L06"), territory)
     features = [
         feature("antiguo", ancient, "Ajuntament de València · Espacios Verdes"),
         feature("nuevo", modern, "Confederación Hidrográfica del Júcar · PHJ 2022–2027 · 15-19"),
+        feature("albufera", lagoon, "Confederación Hidrográfica del Júcar · PHJ 2022–2027 · L06"),
     ]
-    write_overlay(root / "src/data/turia.geojson", features)
+    write_overlay(root / "public/data/valencia/agua.geojson", features)
 
 
 if __name__ == "__main__":

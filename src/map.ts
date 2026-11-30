@@ -17,11 +17,9 @@ import {
   type Point,
   type PolylineOptions,
 } from "leaflet";
-import type { FeatureCollection, MultiPolygon as GeoJsonMultiPolygon, Polygon as GeoJsonPolygon } from "geojson";
 import "leaflet/dist/leaflet.css";
 import "./map.css";
-import turiaGeoJson from "./data/turia.geojson?raw";
-import type { NeighborhoodCollection } from "./types";
+import type { CityData } from "./types";
 
 export interface NeighborhoodMap {
   setNeighborhoods(ids: ReadonlySet<string>): void;
@@ -72,8 +70,8 @@ const inactiveStyle: PathOptions = {
   fillColor: "#d0ded3",
 };
 
-const turiaStyle: PolylineOptions = {
-  className: "turia-outline",
+const waterStyle: PolylineOptions = {
+  className: "water-outline",
   color: "#829f90",
   weight: 0.65,
   opacity: 1,
@@ -84,16 +82,9 @@ const turiaStyle: PolylineOptions = {
   smoothFactor: 1.5,
 };
 
-// Pinedo, el Saler, el Palmar y el Perellonet se alcanzan navegando hacia el sur.
-const southernNeighborhoods = new Set(["193", "194", "195", "196"]);
-const turia = JSON.parse(turiaGeoJson) as FeatureCollection<
-  GeoJsonPolygon | GeoJsonMultiPolygon,
-  { cauce: "antiguo" | "nuevo" }
->;
-
 export function createNeighborhoodMap(
   container: HTMLElement,
-  data: NeighborhoodCollection,
+  { city, neighborhoods: data, water }: CityData,
   onSelect: (id: string) => void,
 ): NeighborhoodMap {
   container.classList.add("neighborhood-map", "neighborhood-map--selecting");
@@ -116,6 +107,7 @@ export function createNeighborhoodMap(
   const activeTouches = new Set<number>();
   const paths = new Map<string, Polygon>();
   const outlines = new Map<string, Polygon>();
+  const omittedFromOverview = new Set(city.overview?.omitNeighborhoodIds);
   let activeNeighborhoods: ReadonlySet<string> | undefined;
   const overviewBounds = latLngBounds([]);
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -152,7 +144,7 @@ export function createNeighborhoodMap(
 
       const id = feature.properties.id;
       paths.set(id, layer);
-      if (!southernNeighborhoods.has(id)) {
+      if (!omittedFromOverview.has(id)) {
         overviewBounds.extend(layer.getBounds());
       }
       layer.on("click", () => {
@@ -164,15 +156,15 @@ export function createNeighborhoodMap(
     },
   }).addTo(map);
 
-  const riverPane = map.createPane("turia");
-  riverPane.style.zIndex = "405";
-  riverPane.style.pointerEvents = "none";
-  geoJSON(turia, {
-    pane: "turia",
+  const waterPane = map.createPane("water");
+  waterPane.style.zIndex = "405";
+  waterPane.style.pointerEvents = "none";
+  geoJSON(water, {
+    pane: "water",
     interactive: false,
-    style: (feature) => feature?.properties.cauce === "nuevo"
-      ? { ...turiaStyle, stroke: false, smoothFactor: 0 }
-      : turiaStyle,
+    style: (feature) => feature?.properties.stroke === false
+      ? { ...waterStyle, stroke: false, smoothFactor: 0 }
+      : waterStyle,
   }).addTo(map);
 
   const outlinePane = map.createPane("neighborhood-outlines");
@@ -193,9 +185,9 @@ export function createNeighborhoodMap(
   }).addTo(map);
 
   const allBounds = neighborhoods.getBounds();
-  const xerea = data.features.find(({ properties }) => properties.id === "012");
-  const overviewCenter = xerea?.geometry.type === "Polygon"
-    ? PolyUtil.polygonCenter(xerea.geometry.coordinates[0].map(([lng, lat]) => latLng(lat, lng)), CRS.EPSG3857)
+  const overviewFeature = data.features.find(({ properties }) => properties.id === city.overview?.centerNeighborhoodId);
+  const overviewCenter = overviewFeature?.geometry.type === "Polygon"
+    ? PolyUtil.polygonCenter(overviewFeature.geometry.coordinates[0].map(([lng, lat]) => latLng(lat, lng)), CRS.EPSG3857)
     : undefined;
   let fullscreen = false;
   let zoneBounds: LatLngBounds | undefined;
@@ -247,8 +239,9 @@ export function createNeighborhoodMap(
         allNeighborhoodsZoom = Math.min(tightFit, map.getScaleZoom(1.2, roomyFit));
         if (resized) map.setMinZoom(map.getScaleZoom(0.8, allNeighborhoodsZoom));
       }
-      const overviewZoom = fullOverview
-        ? map.getScaleZoom(1.2, allNeighborhoodsZoom)
+      const fullscreenScale = city.overview?.fullscreenScale;
+      const overviewZoom = fullOverview && fullscreenScale
+        ? map.getScaleZoom(fullscreenScale, allNeighborhoodsZoom)
         : overviewCenter && !zoneBounds && targetBounds === defaultBounds()
           ? map.getBoundsZoom(boundsCenteredOn(targetBounds, overviewCenter), false, point(sidePadding * 2, padding * 2))
           : undefined;
@@ -272,7 +265,7 @@ export function createNeighborhoodMap(
         map.fitBounds(targetBounds, { ...options, animate: false });
       }
     } else {
-      map.setView([39.47, -0.38], 12, { animate: false });
+      map.setView([0, 0], map.getMinZoom(), { animate: false });
     }
   }
 

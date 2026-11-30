@@ -110,7 +110,7 @@ function toNeighborhoods(collection) {
 
 const collection = await loadCollection(process.argv[2]);
 const features = toNeighborhoods(collection);
-const directory = new URL('../public/data/', import.meta.url);
+const directory = new URL('../public/data/valencia/', import.meta.url);
 const destination = new URL('barrios.geojson', directory);
 const temporaryFile = new URL(`barrios-${randomUUID()}.tmp`, directory);
 const rows = features.map(feature => `    ${JSON.stringify(feature)}`).join(',\n');
@@ -123,4 +123,4 @@ try {
   await rm(temporaryFile, { force: true });
 }
 
-console.log(`${features.length} barrios guardados en public/data/barrios.geojson.`);
+console.log(`${features.length} barrios guardados en public/data/valencia/barrios.geojson.`);

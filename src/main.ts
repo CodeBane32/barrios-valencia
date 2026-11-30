@@ -1,28 +1,63 @@
+import { cities, loadCity } from './cities';
 import { mountGame } from './game';
-import type { NeighborhoodCollection } from './types';
+import type { CityDefinition } from './types';
 import './startup.css';
 
-async function start(root: HTMLElement): Promise<void> {
-  try {
-    const response = await fetch(`${import.meta.env.BASE_URL}data/barrios.geojson`);
-    if (!response.ok) throw new Error(`GeoJSON: HTTP ${response.status}`);
+function start(root: HTMLElement): void {
+  let activeRequest: AbortController | undefined;
+  let disposeGame: (() => void) | undefined;
 
-    const data: NeighborhoodCollection = await response.json();
-    if (data.type !== 'FeatureCollection' || !data.features?.length) {
-      throw new Error('El GeoJSON no contiene barrios.');
-    }
+  function selectCity(id: string): void {
+    const city = cities.find((item) => item.id === id);
+    if (!city) return;
 
-    mountGame(root, data);
-  } catch (error) {
-    console.error(error);
-
-    const status = document.createElement('p');
-    status.className = 'load-status';
-    status.setAttribute('role', 'alert');
-    status.textContent = 'No se ha podido cargar el mapa. Recarga la página para volver a intentarlo.';
-    root.replaceChildren(status);
+    const url = new URL(window.location.href);
+    url.searchParams.set('ciudad', city.id);
+    window.history.replaceState(null, '', url);
+    void showCity(city, true);
   }
+
+  async function showCity(city: CityDefinition, focusPicker = false): Promise<void> {
+    activeRequest?.abort();
+    disposeGame?.();
+    disposeGame = undefined;
+
+    const request = new AbortController();
+    activeRequest = request;
+    const state = document.createElement('div');
+    state.className = 'load-status';
+    const message = document.createElement('p');
+    message.setAttribute('role', 'status');
+    message.textContent = `Cargando el mapa de ${city.name}…`;
+    state.append(message);
+    root.replaceChildren(state);
+
+    try {
+      const data = await loadCity(city, request.signal);
+      if (request.signal.aborted) return;
+
+      document.title = `Barrios de ${city.name}`;
+      disposeGame = mountGame(root, data, selectCity);
+      if (focusPicker) root.querySelector<HTMLSelectElement>('select[name="city"]')?.focus({ preventScroll: true });
+    } catch (error) {
+      if (request.signal.aborted) return;
+      console.error(error);
+      message.textContent = `No se ha podido cargar el mapa de ${city.name}.`;
+      message.setAttribute('role', 'alert');
+      for (const option of cities) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = option.id === city.id ? 'Reintentar' : `Abrir ${option.name}`;
+        button.addEventListener('click', () => selectCity(option.id));
+        state.append(button);
+      }
+      root.replaceChildren(state);
+    }
+  }
+
+  const requested = new URLSearchParams(location.search).get('ciudad');
+  void showCity(cities.find((city) => city.id === requested) ?? cities[0]);
 }
 
 const root = document.querySelector<HTMLElement>('#app');
-if (root) void start(root);
+if (root) start(root);

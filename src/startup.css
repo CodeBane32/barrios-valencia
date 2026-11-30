@@ -6,3 +6,15 @@
   font: 1rem / 1.5 system-ui, sans-serif;
   text-align: center;
 }
+
+.load-status button {
+  min-height: 2.75rem;
+  margin: 0.25rem;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid #91a497;
+  border-radius: 0.5rem;
+  background: #fffef9;
+  color: #203d32;
+  font: inherit;
+  cursor: pointer;
+}

@@ -1,16 +1,16 @@
-# Barrios de València
+# Barrios de la ciudad
 
 [Jugar en GitHub Pages](https://codebane32.github.io/barrios-valencia/)
 
-Juego en español para localizar los 87 barrios administrativos de València en un mapa mudo. Las rondas usan los mismos datos que dibuja el mapa. Al terminar puedes consultar tus fallos y volver a jugar solo con esos barrios.
+Juego en español para localizar barrios en un mapa mudo. Antes de empezar, elige una ciudad y una o varias zonas. València tiene 87 barrios y Madrid, 131. El mapa encuadra los barrios elegidos y los demás quedan atenuados. «Nueva partida» conserva la selección y «Cambiar ciudad o zonas» vuelve al selector.
 
-Antes de empezar, elige una o varias zonas. Noroeste tiene 22 barrios, Noreste 21, Suroeste 21 y Sureste 23. El mapa encuadra los barrios elegidos y los demás quedan atenuados. «Nueva partida» conserva la selección y «Cambiar zonas» vuelve al selector.
+Al terminar puedes consultar tus fallos y volver a jugar solo con esos barrios. Los ríos, lagos y demás superficies de la capa cartográfica de cada ciudad usan el mismo verde del Túria.
 
 Los barrios elegidos por error quedan en ámbar durante la ronda. Al acertar un barrio, queda en verde aunque antes se haya elegido por error. Las marcas se limpian al empezar otra ronda.
 
-El encuadre general abarca desde los Poblados del Norte hasta Castellar-l’Oliveral. Desplaza el mapa hacia el sur para llegar a Pinedo, el Saler, el Palmar y el Perellonet.
+En València, el encuadre general con todas las zonas abarca desde los Poblados del Norte hasta Castellar-l’Oliveral. Desplaza el mapa hacia el sur para llegar a Pinedo, el Saler, el Palmar y el Perellonet. En Madrid, el encuadre general abarca todo el municipio.
 
-El botón de pantalla completa, junto al número de barrios, muestra el mapa con un zoom más cercano y conserva la pregunta y los controles de la partida. Usa el desplazamiento o el botón de alejar para ver los extremos del municipio. El contorno del antiguo cauce del Túria sirve de referencia visual.
+El botón de pantalla completa, junto al número de barrios, amplía el espacio del mapa y conserva la pregunta y los controles de la partida.
 
 El zoom mínimo muestra el municipio a un 80 % de la escala del encuadre completo.
 
@@ -36,9 +36,9 @@ Puedes alojar el contenido de `dist/` en cualquier servidor estático, también 
 
 La rama `codigo` registra los cambios del código fuente, los datos y la documentación. La rama `main` contiene las compilaciones publicadas por GitHub Pages. [Historial del código](https://github.com/CodeBane32/barrios-valencia/commits/codigo/) · [Historial de las publicaciones](https://github.com/CodeBane32/barrios-valencia/commits/main/)
 
-## Datos
+## Datos y nuevas ciudades
 
-`public/data/barrios.geojson` contiene 87 barrios con identificadores únicos y los nombres de la tabla 1.3 del Padrón municipal de 2026. Las dos piezas del barrio 175, Mauella, comparten una pregunta. Los límites proceden del Geoportal municipal y se distribuyen bajo CC BY 4.0. El procedimiento de actualización está en [DATA.md](DATA.md). [Datos abiertos del Ayuntamiento](https://opendata.vlci.valencia.es/dataset/barris-barrios)
+Para añadir una ciudad, registra su identificador, nombre y fuentes en `src/cities.ts`. Crea `public/data/<identificador>/barrios.geojson` y `agua.geojson` con coordenadas WGS 84. Los barrios necesitan un `id` único, un `nombre` y una geometría poligonal. Las superficies de agua también son polígonos. El juego calcula automáticamente cuatro zonas con tamaños que difieren como máximo en un barrio. Puedes configurar un encuadre específico o conservar cortes geográficos anteriores como en València. [Fuentes y actualización](DATA.md)
 
 ## Comprobaciones
 

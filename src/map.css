@@ -82,7 +82,7 @@
   cursor: inherit;
 }
 
-.neighborhood-map .turia-outline {
+.neighborhood-map .water-outline {
   pointer-events: none;
   shape-rendering: geometricPrecision;
 }

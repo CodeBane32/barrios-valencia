@@ -1,4 +1,4 @@
-import type { NeighborhoodCollection } from './types';
+import type { NeighborhoodCollection, ZoneCut } from './types';
 
 const zoneLabels = [
   { id: 'noroeste', label: 'Noroeste' },
@@ -41,18 +41,33 @@ function centroid(geometry: Neighborhood['geometry']): [number, number] {
   return [longitude / totalArea, latitude / totalArea];
 }
 
-export function groupNeighborhoods(data: NeighborhoodCollection) {
+export function groupNeighborhoods(data: NeighborhoodCollection, cut?: ZoneCut) {
   const zones = zoneLabels.map((zone) => ({ ...zone, neighborhoodIds: new Set<string>() }));
-
-  // These two cuts put 21 to 23 neighborhoods in each geographic quadrant.
-  const dividingLongitude = -0.37558;
-  const dividingLatitude = 39.47096;
-  for (const { properties, geometry } of data.features) {
+  const neighborhoods = data.features.map(({ properties, geometry }) => {
     const [longitude, latitude] = centroid(geometry);
-    const north = latitude >= dividingLatitude;
-    const west = longitude < dividingLongitude;
-    const index = (north ? 0 : 2) + (west ? 0 : 1);
-    zones[index].neighborhoodIds.add(properties.id);
+    return { id: properties.id, longitude, latitude };
+  });
+
+  if (cut) {
+    for (const { id, longitude, latitude } of neighborhoods) {
+      const north = latitude >= cut.latitude;
+      const west = longitude < cut.longitude;
+      const index = (north ? 0 : 2) + (west ? 0 : 1);
+      zones[index].neighborhoodIds.add(id);
+    }
+    return zones;
+  }
+
+  // Split north/south first, then west/east within each half to balance the counts.
+  neighborhoods.sort((a, b) => b.latitude - a.latitude || a.id.localeCompare(b.id));
+  const middle = Math.ceil(neighborhoods.length / 2);
+  const halves = [neighborhoods.slice(0, middle), neighborhoods.slice(middle)];
+  for (const [index, half] of halves.entries()) {
+    half.sort((a, b) => a.longitude - b.longitude || a.id.localeCompare(b.id));
+    const westCount = Math.ceil(half.length / 2);
+    for (const [rank, { id }] of half.entries()) {
+      zones[index * 2 + (rank < westCount ? 0 : 1)].neighborhoodIds.add(id);
+    }
   }
 
   return zones;

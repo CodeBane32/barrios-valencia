@@ -4,3 +4,30 @@ export type NeighborhoodCollection = FeatureCollection<
   Polygon | MultiPolygon,
   { id: string; nombre: string }
 >;
+
+export type WaterCollection = FeatureCollection<Polygon | MultiPolygon, { stroke?: boolean }>;
+
+export interface CityOverview {
+  centerNeighborhoodId?: string;
+  omitNeighborhoodIds?: readonly string[];
+  fullscreenScale?: number;
+}
+
+export interface ZoneCut {
+  longitude: number;
+  latitude: number;
+}
+
+export interface CityDefinition {
+  id: string;
+  name: string;
+  overview?: CityOverview;
+  zoneCut?: ZoneCut;
+  attribution: readonly { label: string; href: string }[];
+}
+
+export interface CityData {
+  city: CityDefinition;
+  neighborhoods: NeighborhoodCollection;
+  water: WaterCollection;
+}
