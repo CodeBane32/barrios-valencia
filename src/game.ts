@@ -325,14 +325,12 @@ export function mountGame(root: HTMLElement, cityData: CityData, onCityChange: (
       : `Has señalado ${selected.nombre}. El barrio correcto es ${expected.nombre}.`;
     showMapFeedback(activeRound, expected.id, correct ? undefined : selected.id);
 
-    if (!correct) {
-      resetViewTimeout = window.setTimeout(() => map.resetView(true), 1800);
-    }
-
+    const feedbackDuration = correct ? 1050 : 2200;
+    resetViewTimeout = window.setTimeout(() => map.resetView(true), feedbackDuration - 400);
     feedbackTimeout = window.setTimeout(() => {
       if (isLastAnswer) finishRound();
       else showQuestion(activeRound);
-    }, correct ? 1050 : 2200);
+    }, feedbackDuration);
   }
 
   function finishRound(): void {
