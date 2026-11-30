@@ -1,0 +1,99 @@
+.neighborhood-map.leaflet-container {
+  background: #e6eeea;
+}
+
+.neighborhood-map .leaflet-top .leaflet-control {
+  margin-top: 12px;
+}
+
+.neighborhood-map .leaflet-right .leaflet-control {
+  margin-right: 12px;
+}
+
+.neighborhood-map .leaflet-control-zoom.leaflet-bar,
+.neighborhood-map .map-reset {
+  overflow: hidden;
+  border: 1px solid #d5e1d8;
+  border-radius: 12px;
+  background: #fffefa;
+  box-shadow: 0 2px 6px #203d3214;
+}
+
+.neighborhood-map .leaflet-control-zoom a,
+.neighborhood-map .map-reset {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  color: #203d32;
+  background: #fffefa;
+}
+
+.neighborhood-map .leaflet-control-zoom a {
+  border-radius: 0;
+  border-bottom-color: #d5e1d8;
+}
+
+.neighborhood-map .leaflet-control-zoom a.leaflet-disabled {
+  color: #85948b;
+  background: #f4f5ef;
+}
+
+.neighborhood-map .map-reset {
+  position: relative;
+  box-sizing: content-box;
+  padding: 0;
+  cursor: pointer;
+}
+
+.neighborhood-map .map-reset::before {
+  display: block;
+  width: 17px;
+  height: 13px;
+  border: 2px solid currentColor;
+  border-radius: 3px;
+  content: "";
+}
+
+.neighborhood-map .map-reset::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: currentColor;
+  content: "";
+}
+
+.neighborhood-map .leaflet-control-zoom a:focus-visible,
+.neighborhood-map .map-reset:focus-visible {
+  z-index: 1;
+  outline: 2px solid #32735a;
+  outline-offset: -4px;
+}
+
+.neighborhood-map:not(.neighborhood-map--selecting) .neighborhood-polygon {
+  pointer-events: none;
+}
+
+.neighborhood-map .neighborhood-inactive {
+  cursor: inherit;
+}
+
+.neighborhood-map .turia-outline {
+  pointer-events: none;
+  shape-rendering: geometricPrecision;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body:not(.leaflet-dragging) .neighborhood-map--selecting .neighborhood-polygon:not(.neighborhood-inactive, .neighborhood-mistake, .neighborhood-solved):hover {
+    fill: #799c87;
+  }
+
+  .neighborhood-map .leaflet-control-zoom a:not(.leaflet-disabled):hover,
+  .neighborhood-map .map-reset:hover {
+    background: #f0f5ef;
+  }
+}

@@ -1,0 +1,376 @@
+import { createNeighborhoodMap } from './map';
+import type { NeighborhoodCollection } from './types';
+import { groupNeighborhoods } from './zones';
+import './game.css';
+
+interface Neighborhood {
+  id: string;
+  nombre: string;
+}
+
+interface Mistake {
+  expected: Neighborhood;
+  selected: Neighborhood;
+}
+
+interface Round {
+  questions: Neighborhood[];
+  answers: number;
+  correctIds: Set<string>;
+  mistakes: Mistake[];
+  startedAt: number;
+  stoppedAt: number | null;
+}
+
+function shuffle<T>(items: T[]): T[] {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+function formatTime(milliseconds: number): string {
+  const seconds = Math.floor(milliseconds / 1000);
+  const minutesText = String(Math.floor(seconds / 60)).padStart(2, '0');
+  const secondsText = String(seconds % 60).padStart(2, '0');
+  return `${minutesText}:${secondsText}`;
+}
+
+export function mountGame(root: HTMLElement, data: NeighborhoodCollection): void {
+  const neighborhoods = data.features.map((feature) => feature.properties);
+  const neighborhoodsById = new Map(neighborhoods.map((neighborhood) => [neighborhood.id, neighborhood]));
+  const zones = groupNeighborhoods(data);
+
+  root.innerHTML = `
+    <main class="neighborhood-game" data-screen="intro">
+      <header class="game-header">
+        <h1>Barrios de València</h1>
+        <p>Aprende a localizar los barrios de la ciudad, uno a uno.</p>
+      </header>
+
+      <div class="game-layout">
+        <section class="game-panel" aria-label="Partida">
+          <section class="game-view intro-view">
+            <div class="intro-copy">
+              <h2 tabindex="-1">¿Dónde está cada barrio?</h2>
+              <p>Elige las zonas de la partida y localiza sus barrios en el mapa.</p>
+            </div>
+            <fieldset class="zone-picker">
+              <legend>Zonas de juego</legend>
+              <div class="zone-grid">
+                ${zones.map(({ id, label, neighborhoodIds }) => `
+                  <label class="zone-option">
+                    <input type="checkbox" name="zone" value="${id}" checked>
+                    <span>${label}<small>${neighborhoodIds.size} barrios</small></span>
+                  </label>
+                `).join('')}
+              </div>
+            </fieldset>
+            <div class="intro-actions">
+              <p class="zone-summary" role="status"></p>
+              <button class="game-button" data-action="start" type="button">Empezar partida</button>
+            </div>
+          </section>
+
+          <section class="game-view round-view" hidden>
+            <div class="round-meta">
+              <span data-role="progress-text"></span>
+              <span class="round-time"><span class="visually-hidden">Tiempo transcurrido </span><span data-role="clock">00:00</span></span>
+            </div>
+            <progress class="round-progress" aria-label="Barrios respondidos" value="0" max="1"></progress>
+            <div class="round-prompt">
+              <p class="game-label">Localiza este barrio</p>
+              <h2 data-role="question" tabindex="-1" aria-live="polite" aria-atomic="true"></h2>
+            </div>
+            <div class="round-status" role="status" aria-atomic="true"></div>
+            <button class="game-button secondary-button finish-button" data-action="finish" type="button">Terminar partida</button>
+          </section>
+
+          <section class="game-view results-view" hidden>
+            <h2 tabindex="-1">Resultados</h2>
+            <dl class="round-summary">
+              <div><dt>Aciertos</dt><dd data-role="correct"></dd></div>
+              <div><dt>Errores</dt><dd data-role="incorrect"></dd></div>
+              <div><dt>Pendientes</dt><dd data-role="pending"></dd></div>
+              <div><dt>Tiempo</dt><dd data-role="final-time"></dd></div>
+            </dl>
+            <div class="results-mistakes" hidden>
+              <h3>Barrios fallados</h3>
+              <ol class="mistake-list" tabindex="0"></ol>
+            </div>
+            <div class="results-actions">
+              <button class="game-button" data-action="restart" type="button">Nueva partida</button>
+              <button class="game-button secondary-button" data-action="review" type="button" hidden>Repasar errores</button>
+              <button class="game-button secondary-button" data-action="settings" type="button">Cambiar zonas</button>
+            </div>
+          </section>
+        </section>
+
+        <section class="cartography" aria-labelledby="map-heading">
+          <header class="map-header">
+            <h2 id="map-heading">Mapa de barrios</h2>
+            <div class="map-header-actions">
+              <span data-role="map-count"></span>
+              <button class="map-fullscreen-button" data-action="fullscreen" type="button"
+                      aria-label="Pantalla completa" title="Pantalla completa">
+                <span aria-hidden="true"></span>
+              </button>
+            </div>
+          </header>
+          <div class="game-map" id="neighborhood-map"></div>
+          <footer class="map-footer">
+            <div class="map-legend" aria-label="Colores de corrección">
+              <span class="legend-correct">Barrio correcto</span>
+              <span class="legend-incorrect">Elegido por error</span>
+            </div>
+            <span class="map-sources">
+              Ajuntament de València ·
+              <a href="https://opendata.vlci.valencia.es/dataset/barris-barrios" target="_blank" rel="noopener noreferrer">Barrios</a> y
+              <a href="https://opendata.vlci.valencia.es/es/dataset/espais-verds-espacios-verdes" target="_blank" rel="noopener noreferrer">Espacios Verdes</a>
+              (CC BY 4.0)
+              · <a href="https://www.chj.es/es-es/Organismo/Paginas/avisolegal.aspx" target="_blank" rel="noopener noreferrer">Confederación Hidrográfica del Júcar</a>
+            </span>
+          </footer>
+        </section>
+      </div>
+    </main>
+  `;
+
+  function element<E extends HTMLElement>(selector: string): E {
+    return root.querySelector<E>(selector)!;
+  }
+
+  const game = element('.neighborhood-game');
+  const introView = element('.intro-view');
+  const roundView = element('.round-view');
+  const resultsView = element('.results-view');
+  const progressText = element('[data-role="progress-text"]');
+  const roundProgress = element<HTMLProgressElement>('.round-progress');
+  const clock = element('[data-role="clock"]');
+  const question = element('[data-role="question"]');
+  const feedback = element('.round-status');
+  const resultsHeading = element('.results-view h2');
+  const correctCount = element('[data-role="correct"]');
+  const incorrectCount = element('[data-role="incorrect"]');
+  const pendingCount = element('[data-role="pending"]');
+  const finalTime = element('[data-role="final-time"]');
+  const mistakesSection = element('.results-mistakes');
+  const mistakesList = element('.mistake-list');
+  const finishButton = element<HTMLButtonElement>('[data-action="finish"]');
+  const reviewButton = element<HTMLButtonElement>('[data-action="review"]');
+  const fullscreenButton = element<HTMLButtonElement>('[data-action="fullscreen"]');
+  const startButton = element<HTMLButtonElement>('[data-action="start"]');
+  const zoneSummary = element('.zone-summary');
+  const zoneOptions = Array.from(root.querySelectorAll<HTMLInputElement>('input[name="zone"]'));
+
+  element('[data-role="map-count"]').textContent = `${neighborhoods.length} barrios`;
+
+  let round: Round | null = null;
+  let awaitingAnswer = false;
+  let clockInterval: number | undefined;
+  let feedbackTimeout: number | undefined;
+  let resetViewTimeout: number | undefined;
+  let selectedNeighborhoods = neighborhoods;
+
+  const map = createNeighborhoodMap(element('.game-map'), data, submitAnswer);
+  map.setSelectionEnabled(false);
+
+  function updateZoneSelection(): void {
+    const checkedZones = new Set(zoneOptions.filter((option) => option.checked).map((option) => option.value));
+    const chosenIds = new Set<string>();
+    for (const zone of zones) {
+      if (!checkedZones.has(zone.id)) continue;
+      for (const id of zone.neighborhoodIds) chosenIds.add(id);
+    }
+
+    selectedNeighborhoods = neighborhoods.filter(({ id }) => chosenIds.has(id));
+    const count = selectedNeighborhoods.length;
+    startButton.disabled = count === 0;
+    zoneSummary.textContent = count ? `${count} barrios en la partida` : 'Elige al menos una zona';
+    map.setNeighborhoods(chosenIds);
+  }
+
+  function setFullscreen(enabled: boolean): void {
+    if (game.hasAttribute('data-fullscreen') === enabled) return;
+
+    game.toggleAttribute('data-fullscreen', enabled);
+    document.body.classList.toggle('game-fullscreen-open', enabled);
+    const label = enabled ? 'Salir de pantalla completa' : 'Pantalla completa';
+    fullscreenButton.setAttribute('aria-label', label);
+    fullscreenButton.title = label;
+    map.setFullscreen(enabled);
+  }
+
+  async function toggleFullscreen(): Promise<void> {
+    if (game.hasAttribute('data-fullscreen')) {
+      if (document.fullscreenElement === game) await document.exitFullscreen();
+      else setFullscreen(false);
+      return;
+    }
+
+    if (document.fullscreenEnabled && game.requestFullscreen) {
+      try {
+        await game.requestFullscreen();
+        return;
+      } catch {
+        // Embedded browsers can reject native fullscreen and still use the viewport.
+      }
+    }
+    setFullscreen(true);
+  }
+
+  fullscreenButton.addEventListener('click', () => void toggleFullscreen());
+  document.addEventListener('fullscreenchange', () => setFullscreen(document.fullscreenElement === game));
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !document.fullscreenElement) setFullscreen(false);
+  });
+
+  function elapsedTime(activeRound: Round): number {
+    return (activeRound.stoppedAt ?? performance.now()) - activeRound.startedAt;
+  }
+
+  function updateClock(): void {
+    if (!round) return;
+    const time = formatTime(elapsedTime(round));
+    if (clock.textContent !== time) clock.textContent = time;
+  }
+
+  function stopClock(activeRound: Round): void {
+    activeRound.stoppedAt ??= performance.now();
+    window.clearInterval(clockInterval);
+    updateClock();
+  }
+
+  function showMapFeedback(activeRound: Round, correctId?: string, incorrectId?: string): void {
+    map.setHighlights({
+      correctId,
+      incorrectId,
+      correctIds: activeRound.correctIds,
+      mistakeIds: new Set(activeRound.mistakes.map(({ selected }) => selected.id)),
+    });
+  }
+
+  function showQuestion(activeRound: Round): void {
+    const next = activeRound.questions[activeRound.answers];
+    progressText.textContent = `${activeRound.answers + 1} de ${activeRound.questions.length}`;
+    question.textContent = next.nombre;
+    delete feedback.dataset.outcome;
+    feedback.textContent = '';
+    showMapFeedback(activeRound);
+    awaitingAnswer = true;
+    map.setSelectionEnabled(true);
+  }
+
+  function startRound(pool: Neighborhood[]): void {
+    if (!pool.length || !roundView.hidden) return;
+    round = {
+      questions: shuffle(pool),
+      answers: 0,
+      correctIds: new Set(),
+      mistakes: [],
+      startedAt: performance.now(),
+      stoppedAt: null,
+    };
+
+    game.dataset.screen = 'round';
+    introView.hidden = true;
+    resultsView.hidden = true;
+    roundView.hidden = false;
+    finishButton.disabled = false;
+    roundProgress.max = round.questions.length;
+    roundProgress.value = 0;
+    map.resetView();
+    showQuestion(round);
+    updateClock();
+    clockInterval = window.setInterval(updateClock, 200);
+    question.focus();
+  }
+
+  function submitAnswer(id: string): void {
+    const activeRound = round;
+    const selected = neighborhoodsById.get(id);
+    if (!activeRound || !awaitingAnswer || !selected) return;
+
+    const expected = activeRound.questions[activeRound.answers];
+    awaitingAnswer = false;
+    activeRound.answers += 1;
+    roundProgress.value = activeRound.answers;
+    const isLastAnswer = activeRound.answers === activeRound.questions.length;
+    if (isLastAnswer) {
+      stopClock(activeRound);
+      finishButton.disabled = true;
+    }
+
+    map.setSelectionEnabled(false);
+    const correct = selected.id === expected.id;
+    if (correct) activeRound.correctIds.add(expected.id);
+    else activeRound.mistakes.push({ expected, selected });
+    feedback.dataset.outcome = correct ? 'correct' : 'incorrect';
+    feedback.textContent = correct
+      ? 'Correcto'
+      : `Has señalado ${selected.nombre}. El barrio correcto es ${expected.nombre}.`;
+    showMapFeedback(activeRound, expected.id, correct ? undefined : selected.id);
+
+    if (!correct) {
+      resetViewTimeout = window.setTimeout(() => map.resetView(true), 1800);
+    }
+
+    feedbackTimeout = window.setTimeout(() => {
+      if (isLastAnswer) finishRound();
+      else showQuestion(activeRound);
+    }, correct ? 1050 : 2200);
+  }
+
+  function finishRound(): void {
+    if (!round || roundView.hidden) return;
+
+    awaitingAnswer = false;
+    window.clearTimeout(feedbackTimeout);
+    window.clearTimeout(resetViewTimeout);
+    stopClock(round);
+    map.setSelectionEnabled(false);
+    showMapFeedback(round);
+
+    correctCount.textContent = String(round.correctIds.size);
+    incorrectCount.textContent = String(round.mistakes.length);
+    pendingCount.textContent = String(round.questions.length - round.answers);
+    finalTime.textContent = formatTime(elapsedTime(round));
+
+    mistakesList.replaceChildren(...round.mistakes.map(({ expected, selected }) => {
+      const entry = document.createElement('li');
+      const expectedName = document.createElement('strong');
+      const selectedName = document.createElement('span');
+      expectedName.textContent = `Solicitado: ${expected.nombre}`;
+      selectedName.textContent = `Elegido: ${selected.nombre}`;
+      entry.append(expectedName, selectedName);
+      return entry;
+    }));
+    mistakesSection.hidden = round.mistakes.length === 0;
+    reviewButton.hidden = round.mistakes.length === 0;
+
+    game.dataset.screen = 'results';
+    roundView.hidden = true;
+    resultsView.hidden = false;
+    resultsHeading.focus();
+  }
+
+  startButton.addEventListener('click', () => startRound(selectedNeighborhoods));
+  finishButton.addEventListener('click', finishRound);
+  element('[data-action="restart"]').addEventListener('click', () => startRound(selectedNeighborhoods));
+  element('[data-action="settings"]').addEventListener('click', () => {
+    round = null;
+    game.dataset.screen = 'intro';
+    resultsView.hidden = true;
+    introView.hidden = false;
+    map.setHighlights();
+    map.resetView();
+    element('.intro-view h2').focus();
+  });
+  reviewButton.addEventListener('click', () => {
+    if (round) startRound(round.mistakes.map(({ expected }) => expected));
+  });
+  element('.zone-picker').addEventListener('change', updateZoneSelection);
+  zoneSummary.textContent = `${selectedNeighborhoods.length} barrios en la partida`;
+}

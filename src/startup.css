@@ -1,0 +1,8 @@
+.load-status {
+  max-width: 32rem;
+  margin: 15vh auto 0;
+  padding: 1rem 1.5rem;
+  color: #203d32;
+  font: 1rem / 1.5 system-ui, sans-serif;
+  text-align: center;
+}

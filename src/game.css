@@ -1,0 +1,768 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #203d32;
+  background: #f6f4ee;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.neighborhood-game {
+  --paper: #fffef9;
+  --ink: #203d32;
+  --subtle-ink: #4c6156;
+  --rule: #d9dfd5;
+  --accent: #ef825d;
+  width: min(100%, 95rem);
+  padding: clamp(1rem, 3.2vw, 3rem);
+  margin-inline: auto;
+}
+
+.neighborhood-game [hidden] {
+  display: none !important;
+}
+
+.neighborhood-game :focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.game-header {
+  display: grid;
+  gap: 0.65rem;
+  margin-bottom: clamp(1.125rem, 2.8vw, 2.375rem);
+}
+
+.game-header h1,
+.game-view h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -0.05em;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.game-header h1 {
+  font-size: clamp(2.55rem, 5.45vw, 5.25rem);
+  line-height: 0.97;
+}
+
+.game-header p {
+  font-size: clamp(0.92rem, 1.4vw, 1.1rem);
+  line-height: 1.5;
+  color: var(--subtle-ink);
+  margin: 0;
+}
+
+.game-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(17.5rem, 27vw, 23rem);
+  grid-template-areas: "map panel";
+  gap: clamp(1rem, 2.2vw, 2rem);
+  align-items: start;
+}
+
+.cartography,
+.game-panel {
+  min-width: 0;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 1.2rem;
+  box-shadow: 0 4px 14px #203d3209;
+}
+
+.cartography {
+  grid-area: map;
+  overflow: hidden;
+}
+
+.map-header,
+.map-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  padding: 0.8rem 1.05rem;
+}
+
+.map-header {
+  border-bottom: 1px solid var(--rule);
+}
+
+.map-header h2 {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 680;
+}
+
+.map-header span,
+.map-footer {
+  color: var(--subtle-ink);
+  font-size: 0.8rem;
+}
+
+.map-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.map-fullscreen-button {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  place-items: center;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 0.65rem;
+  cursor: pointer;
+}
+
+.map-fullscreen-button:hover {
+  background: #edf2eb;
+}
+
+.map-fullscreen-button span::before {
+  content: "⛶";
+  display: block;
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.map-sources {
+  margin-inline-start: auto;
+}
+
+.game-map {
+  position: relative;
+  isolation: isolate;
+  height: clamp(32rem, calc(100svh - 16rem), 48rem);
+  background: #e6eeea;
+}
+
+.map-footer {
+  min-height: 2.55rem;
+  flex-wrap: wrap;
+  padding-block: 0.62rem;
+  border-top: 1px solid var(--rule);
+}
+
+.map-footer a {
+  color: inherit;
+  text-underline-offset: 0.18em;
+  margin-inline-start: auto;
+}
+
+.map-legend {
+  display: flex;
+  gap: 0.7rem 1rem;
+  flex-wrap: wrap;
+}
+
+.neighborhood-game:not([data-screen="round"]) .map-legend {
+  display: none;
+}
+
+.map-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+}
+
+.map-legend span::before {
+  content: "";
+  width: 0.62rem;
+  height: 0.62rem;
+  border-radius: 50%;
+  border: 1px solid #203d3265;
+  background: #32735a;
+}
+
+.map-legend .legend-incorrect::before {
+  background: #e1ad59;
+}
+
+.game-panel {
+  grid-area: panel;
+  border-top: 4px solid var(--accent);
+}
+
+.game-view {
+  display: grid;
+  padding: clamp(1rem, 2.5vw, 2rem);
+}
+
+.game-view h2 {
+  font-size: clamp(2rem, 3.35vw, 3.1rem);
+  line-height: 1.03;
+}
+
+.intro-view {
+  gap: 1.15rem;
+  padding-top: clamp(1.3rem, 3vw, 2.6rem);
+}
+
+.zone-picker {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.zone-picker legend {
+  padding: 0;
+  margin-bottom: 0.55rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.zone-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.zone-option {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 3.2rem;
+  padding: 0.4rem 0.45rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.5rem;
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 670;
+  line-height: 1.35;
+}
+
+.zone-option:has(input:checked) {
+  background: #eaf1e9;
+  border-color: #9eafa2;
+}
+
+.zone-option input {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+.zone-option small {
+  display: block;
+  color: var(--subtle-ink);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.intro-actions {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.zone-summary {
+  margin: 0;
+  color: var(--subtle-ink);
+  font-size: 0.82rem;
+}
+
+.intro-actions button:disabled {
+  opacity: 0.53;
+  cursor: default;
+}
+
+.intro-copy p {
+  margin: 1rem 0 0;
+  font-size: 0.98rem;
+  line-height: 1.62;
+  color: var(--subtle-ink);
+}
+
+.game-button {
+  display: grid;
+  min-height: 2.85rem;
+  place-items: center;
+  padding: 0.6rem 0.95rem;
+  border: 1px solid var(--ink);
+  border-radius: 0.55rem;
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 670;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.game-button:hover {
+  background: #2c5141;
+}
+
+.secondary-button {
+  color: var(--ink);
+  background: transparent;
+  border-color: #a7b5ab;
+}
+
+.secondary-button:hover {
+  background: #edf2eb;
+}
+
+.secondary-button:disabled {
+  background: transparent;
+  opacity: 0.6;
+  cursor: default;
+}
+
+.round-view {
+  grid-template-rows: auto auto auto minmax(4.75rem, auto) auto;
+  gap: 0.85rem;
+}
+
+.round-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--subtle-ink);
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.round-time {
+  padding: 0.3rem 0.52rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.35rem;
+  color: var(--ink);
+}
+
+.round-progress {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 0.32rem;
+  border: 0;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: #e7ede4;
+  color: #4c785f;
+}
+
+.round-progress::-webkit-progress-bar {
+  background: #e7ede4;
+}
+
+.round-progress::-webkit-progress-value {
+  background: #4c785f;
+  border-radius: 1rem;
+}
+
+.round-progress::-moz-progress-bar {
+  background: #4c785f;
+  border-radius: 1rem;
+}
+
+.round-prompt {
+  padding: 1.35rem 0 0.35rem;
+}
+
+.game-label {
+  margin: 0 0 0.5rem;
+  font-size: 0.84rem;
+  font-weight: 650;
+  color: var(--subtle-ink);
+}
+
+.round-status {
+  align-self: start;
+  font-size: 0.93rem;
+  line-height: 1.43;
+  overflow-wrap: anywhere;
+}
+
+.round-status[data-outcome] {
+  padding: 0.7rem 0.8rem;
+  border-radius: 0.5rem;
+  border-inline-start: 3px solid;
+}
+
+.round-status[data-outcome="correct"] {
+  background: #e8f0e7;
+  font-weight: 700;
+}
+
+.round-status[data-outcome="incorrect"] {
+  background: #fff3da;
+  border-inline-start-color: #bd7f2e;
+  color: #573916;
+}
+
+.results-view {
+  gap: 1.3rem;
+}
+
+.round-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 0.55rem;
+  background: var(--rule);
+}
+
+.round-summary div {
+  display: grid;
+  gap: 0.12rem;
+  padding: 0.68rem 0.75rem;
+  background: #f1f4ee;
+}
+
+.round-summary dt {
+  color: var(--subtle-ink);
+  font-size: 0.77rem;
+  font-weight: 650;
+}
+
+.round-summary dd {
+  margin: 0;
+  font-size: clamp(1.25rem, 2.5vw, 1.6rem);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.05em;
+  font-weight: 650;
+}
+
+.results-mistakes {
+  min-width: 0;
+}
+
+.results-mistakes h3 {
+  margin: 0 0 0.4rem;
+  font-size: 0.96rem;
+}
+
+.mistake-list {
+  max-height: min(33vh, 21rem);
+  margin: 0;
+  padding: 0 0 0 1.35rem;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  font-size: 0.87rem;
+  line-height: 1.4;
+}
+
+.mistake-list li {
+  padding: 0.55rem 0.4rem 0.55rem 0.18rem;
+  border-bottom: 1px solid var(--rule);
+  overflow-wrap: anywhere;
+}
+
+.mistake-list li::marker {
+  color: var(--subtle-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.mistake-list strong,
+.mistake-list span {
+  display: block;
+}
+
+.mistake-list span {
+  margin-top: 0.1rem;
+  color: var(--subtle-ink);
+}
+
+.results-actions {
+  display: grid;
+  gap: 0.6rem;
+}
+
+@media (max-width: 47.5rem) {
+  .game-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "panel" "map";
+    gap: 0.75rem;
+  }
+
+  .game-header {
+    margin-bottom: 1rem;
+  }
+
+  .game-map {
+    height: clamp(24.5rem, 56svh, 40rem);
+  }
+
+  .game-view {
+    padding: 0.8rem 0.95rem 0.95rem;
+  }
+
+  .intro-view {
+    gap: 0.8rem;
+  }
+
+  .intro-copy p {
+    margin-top: 0.45rem;
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+
+  .neighborhood-game[data-screen="round"] .game-panel {
+    z-index: 2;
+    position: sticky;
+    top: 0.35rem;
+  }
+
+  .round-view {
+    position: relative;
+    grid-template-rows: auto auto auto auto;
+    gap: 0.5rem;
+  }
+
+  .round-meta {
+    min-height: 2.75rem;
+    margin-inline-end: 8.25rem;
+    justify-content: start;
+    flex-wrap: wrap;
+  }
+
+  .finish-button {
+    position: absolute;
+    top: 0.62rem;
+    inset-inline-end: 0.75rem;
+    min-height: 2.75rem;
+    padding-inline: 0.65rem;
+    font-size: 0.78rem;
+  }
+
+  .round-prompt {
+    padding: 0.28rem 0 0.04rem;
+  }
+
+  .round-prompt h2 {
+    font-size: clamp(1.8rem, 6vw, 2.45rem);
+  }
+
+  .game-label {
+    margin-bottom: 0.24rem;
+    font-size: 0.78rem;
+  }
+
+  .round-status {
+    font-size: 0.85rem;
+  }
+
+  .round-status[data-outcome] {
+    padding: 0.45rem 0.55rem;
+  }
+
+  .map-header,
+  .map-footer {
+    padding-inline: 0.8rem;
+  }
+
+  .map-footer a {
+    margin-inline-start: 0;
+  }
+
+  .results-view {
+    gap: 0.85rem;
+  }
+
+  .results-actions {
+    grid-template-columns: repeat(auto-fit, minmax(min(8.3rem, 100%), 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-button {
+    transition: none;
+  }
+}
+
+.game-fullscreen-open {
+  overflow: hidden;
+}
+
+.neighborhood-game[data-fullscreen] {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+}
+
+.neighborhood-game[data-fullscreen] .game-header,
+.neighborhood-game[data-fullscreen] .map-header h2,
+.neighborhood-game[data-fullscreen] [data-role="map-count"],
+.neighborhood-game[data-fullscreen] .map-legend,
+.neighborhood-game[data-fullscreen] .game-label,
+.neighborhood-game[data-fullscreen] .round-progress {
+  display: none;
+}
+
+.neighborhood-game[data-fullscreen] .game-layout {
+  height: 100%;
+  grid-template: "panel" auto "map" minmax(0, 1fr) / minmax(0, 1fr);
+  gap: 0;
+  align-items: stretch;
+}
+
+.neighborhood-game[data-fullscreen] .game-panel,
+.neighborhood-game[data-fullscreen] .cartography {
+  position: relative;
+  inset: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.neighborhood-game[data-fullscreen] .game-panel {
+  z-index: auto;
+  max-height: 45dvh;
+  margin-block-start: max(env(safe-area-inset-top), clamp(0.65rem, 2dvh, 1.25rem));
+  overflow: auto;
+  border-top: 4px solid transparent;
+  border-bottom: 1px solid var(--rule);
+}
+
+.neighborhood-game[data-fullscreen] .cartography {
+  display: flex;
+  flex-direction: column;
+}
+
+.neighborhood-game[data-fullscreen] .game-map {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+
+.neighborhood-game[data-fullscreen] .map-header {
+  position: absolute;
+  inset: 0.75rem auto auto 0.75rem;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+}
+
+.neighborhood-game[data-fullscreen] .map-fullscreen-button span::before {
+  content: "×";
+  font-size: 1.6rem;
+}
+
+.neighborhood-game[data-fullscreen] .map-footer {
+  min-height: 0;
+  padding-block: 0.25rem;
+  font-size: 0.75rem;
+}
+
+.neighborhood-game[data-fullscreen] .game-view {
+  padding: 0.75rem clamp(0.85rem, 2vw, 1.5rem);
+}
+
+.neighborhood-game[data-fullscreen] .intro-view,
+.neighborhood-game[data-fullscreen] .round-view {
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.1fr) auto;
+  grid-template-rows: auto;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.neighborhood-game[data-fullscreen] .intro-view {
+  grid-template-columns: minmax(0, 1fr) minmax(15rem, 1.1fr) auto;
+}
+
+.neighborhood-game[data-fullscreen] .round-prompt {
+  align-self: end;
+  padding: 0;
+}
+
+.neighborhood-game[data-fullscreen] .round-view {
+  padding-bottom: 0.5rem;
+}
+
+.neighborhood-game[data-fullscreen] .round-view h2 {
+  font-size: clamp(1.85rem, 3.4vw, 2.85rem);
+}
+
+.neighborhood-game[data-fullscreen] .intro-view h2 {
+  font-size: clamp(1.5rem, 2.8vw, 2.35rem);
+}
+
+.neighborhood-game[data-fullscreen] .round-status {
+  grid-area: 1 / 3;
+  align-self: center;
+  font-size: 1.05rem;
+  padding-block: 0.25rem;
+}
+
+.neighborhood-game[data-fullscreen] .finish-button {
+  position: static;
+  grid-area: 1 / 4;
+  font-size: 0.9rem;
+}
+
+.neighborhood-game[data-fullscreen] .round-meta {
+  min-height: 0;
+  margin: 0;
+  font-size: 1rem;
+}
+
+@media (max-width: 47.5rem) {
+  .neighborhood-game[data-fullscreen] .map-header {
+    inset: auto auto 2.75rem 0.75rem;
+  }
+
+  .neighborhood-game[data-fullscreen] .round-view {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.2rem 0.6rem;
+  }
+
+  .neighborhood-game[data-fullscreen] .finish-button {
+    grid-area: 1 / 2;
+  }
+
+  .neighborhood-game[data-fullscreen] .round-prompt {
+    grid-area: 3 / 1 / 4 / -1;
+  }
+
+  .neighborhood-game[data-fullscreen] .round-status {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+
+  .neighborhood-game[data-fullscreen] .round-status:empty {
+    display: none;
+  }
+
+  .neighborhood-game[data-fullscreen] .intro-view {
+    grid-template-columns: 1fr;
+  }
+}
