@@ -6,7 +6,7 @@ Juego en español para localizar barrios en un mapa mudo. Hay 15 ciudades para e
 
 Elige una o varias zonas antes de empezar. El mapa encuadra las divisiones elegidas y atenúa las restantes. «Nueva partida» conserva la selección y «Cambiar ciudad o zonas» vuelve al selector.
 
-Los encuadres con litoral incluyen una franja de al menos dos kilómetros de mar abierto.
+Los encuadres iniciales con litoral incluyen una franja de al menos dos kilómetros de mar abierto. Al pasar a la siguiente pregunta, el mapa vuelve al encuadre de la ronda con un 20 % más de zoom. «Restablecer encuadre» recupera la vista amplia.
 
 Al terminar puedes consultar tus fallos y volver a jugar solo con esos barrios. Los ríos, lagos y mares se dibujan en un azul marino suave.
 

@@ -26,7 +26,7 @@ export interface NeighborhoodMap {
   setSelectionEnabled(enabled: boolean): void;
   setHighlights(highlights?: NeighborhoodHighlights): void;
   setFullscreen(enabled: boolean): void;
-  resetView(animate?: boolean): void;
+  resetView(animate?: boolean, scale?: number): void;
   destroy(): void;
 }
 
@@ -200,6 +200,7 @@ export function createNeighborhoodMap(
     ? PolyUtil.polygonCenter(overviewFeature.geometry.coordinates[0].map(([lng, lat]) => latLng(lat, lng)), CRS.EPSG3857)
     : undefined;
   let fullscreen = false;
+  let overviewScale = 1;
   let zoneBounds: LatLngBounds | undefined;
   let zoneCoast = latLngBounds([]);
   let correctionBounds: LatLngBounds | undefined;
@@ -251,6 +252,8 @@ export function createNeighborhoodMap(
     if (targetBounds.isValid()) {
       const padding = Math.round(Math.min(width, height) * 0.06);
       const sidePadding = Math.max(Math.min(64, Math.round(width / 4)), padding);
+      const paddingTopLeft = point(fullscreen ? sidePadding : padding, padding);
+      const paddingBottomRight = point(sidePadding, padding);
       const fullOverview = fullscreen && targetBounds === allBounds;
       const frame = targetBounds === zoneBounds ? withCoast(targetBounds, zoneCoast)
         : targetBounds === allBounds ? allFrame
@@ -268,24 +271,39 @@ export function createNeighborhoodMap(
         if (resized) map.setMinZoom(map.getScaleZoom(0.8, allNeighborhoodsZoom));
       }
       const fullscreenScale = city.overview?.fullscreenScale;
+      const isOverview = targetBounds === defaultBounds();
       const overviewZoom = fullOverview && fullscreenScale
         ? Math.min(map.getScaleZoom(fullscreenScale, allNeighborhoodsZoom), coastalZoomLimit)
-        : overviewCenter && !zoneBounds && targetBounds === defaultBounds()
+        : overviewCenter && !zoneBounds && isOverview
           ? map.getBoundsZoom(boundsCenteredOn(frame, overviewCenter), false, point(sidePadding * 2, padding * 2))
           : undefined;
-      if (overviewZoom !== undefined) {
-        const zoom = overviewZoom;
-        const center = overviewCenter ?? map.unproject(
-          map.project(frame.getNorthWest(), zoom).add(map.project(frame.getSouthEast(), zoom)).divideBy(2),
-          zoom,
+      const scale = isOverview ? overviewScale : 1;
+      if (overviewZoom !== undefined || scale !== 1) {
+        const baseZoom = overviewZoom ?? map.getBoundsZoom(frame, false, paddingTopLeft.add(paddingBottomRight));
+        const paddingOffset = overviewZoom === undefined ? paddingBottomRight.subtract(paddingTopLeft).divideBy(2) : point(0, 0);
+        const midpoint = map.project(frame.getNorthWest(), baseZoom).add(map.project(frame.getSouthEast(), baseZoom)).divideBy(2);
+        const center = (overviewZoom !== undefined ? overviewCenter : undefined) ?? map.unproject(
+          midpoint.add(paddingOffset),
+          baseZoom,
         );
-        if (animated) map.flyTo(center, zoom, { duration: 0.25 });
-        else map.setView(center, zoom, { animate: false });
+        const zoom = Math.min(map.getScaleZoom(scale, baseZoom), map.getMaxZoom());
+        if (animated) {
+          map.flyTo(center, zoom, { duration: 0.25 });
+        } else {
+          // Keep the requested scale exact without changing the controls' zoom increments.
+          const snap = map.options.zoomSnap;
+          if (scale !== 1) map.options.zoomSnap = 0;
+          try {
+            map.setView(center, zoom, { animate: false });
+          } finally {
+            map.options.zoomSnap = snap;
+          }
+        }
         return;
       }
       const options: FitBoundsOptions = {
-        paddingTopLeft: [fullscreen ? sidePadding : padding, padding],
-        paddingBottomRight: [sidePadding, padding],
+        paddingTopLeft,
+        paddingBottomRight,
       };
       if (animated) {
         map.flyToBounds(frame, { ...options, duration: 0.25 });
@@ -297,8 +315,9 @@ export function createNeighborhoodMap(
     }
   }
 
-  function resetView(animate = false): void {
+  function resetView(animate = false, scale = 1): void {
     correctionBounds = undefined;
+    overviewScale = scale;
     fitView(defaultBounds(), animate);
   }
 
@@ -387,7 +406,7 @@ export function createNeighborhoodMap(
     setFullscreen(enabled) {
       fullscreen = enabled;
       map.options.zoomSnap = enabled ? 0 : 0.1;
-      resetView();
+      resetView(false, overviewScale);
     },
     setHighlights,
     resetView,

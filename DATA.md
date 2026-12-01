@@ -121,7 +121,7 @@ Puedes pasar los identificadores de las ciudades que quieras actualizar. Usa `--
 
 ## Encuadres de costa
 
-Cada `costa.json` guarda un encuadre por barrio próximo al mar. El cálculo usa un margen de 2 km desde el litoral y una tolerancia de 120 m para conciliar los límites de barrios y agua. Los encuadres general, por zonas y en pantalla completa incluyen los márgenes correspondientes. La corrección de un fallo sigue encuadrando los dos barrios implicados.
+Cada `costa.json` guarda un encuadre por barrio próximo al mar. El cálculo usa un margen de 2 km desde el litoral y una tolerancia de 120 m para conciliar los límites de barrios y agua. La vista amplia incorpora los márgenes de las zonas seleccionadas, también en pantalla completa. La corrección de un fallo sigue encuadrando los dos barrios implicados.
 
 La lámina del Mediterráneo de València está incluida en su `costa.json` y deriva de `base/water`, subtipo `ocean`, de Overture Maps, edición `2026-11-18.0`, a partir de datos de © OpenStreetMap contributors bajo ODbL 1.0. En las otras ciudades el cálculo coteja la lámina marina de Overture con la que ya contiene el mapa. [Atribución de Overture Maps Foundation](https://docs.overturemaps.org/attribution/) · [OpenStreetMap y licencia ODbL](https://www.openstreetmap.org/copyright)
 

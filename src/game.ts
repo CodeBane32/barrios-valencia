@@ -329,7 +329,7 @@ export function mountGame(root: HTMLElement, cityData: CityData, onCityChange: (
     showMapFeedback(activeRound, expected.id, correct ? undefined : selected.id);
 
     const feedbackDuration = correct ? 1050 : 2200;
-    resetViewTimeout = window.setTimeout(() => map.resetView(true), feedbackDuration - 400);
+    resetViewTimeout = window.setTimeout(() => map.resetView(true, isLastAnswer ? 1 : 1.2), feedbackDuration - 400);
     feedbackTimeout = window.setTimeout(() => {
       if (isLastAnswer) finishRound();
       else showQuestion(activeRound);
