@@ -1,3 +1,4 @@
+import { additionalCities } from './additional-cities';
 import type { CityData, CityDefinition, NeighborhoodCollection, WaterCollection } from './types';
 
 export const cities: readonly CityDefinition[] = [
@@ -52,7 +53,10 @@ export const cities: readonly CityDefinition[] = [
       { label: 'Ayuntamiento de Zaragoza · Hidrografía', href: 'https://www.zaragoza.es/web/espacio-de-datos/servicio/catalogo/6314' },
     ],
   },
+  ...additionalCities,
 ];
+
+export const citiesByName = [...cities].sort((a, b) => a.name.localeCompare(b.name, 'es'));
 
 export function cityTitle(city: CityDefinition): string {
   const units = city.units?.plural ?? 'barrios';

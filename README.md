@@ -2,7 +2,9 @@
 
 [Jugar en GitHub Pages](https://codebane32.github.io/barrios-valencia/)
 
-Juego en español para localizar barrios en un mapa mudo. Puedes elegir València (87 barrios), Madrid (131), Barcelona (73), Sevilla (108) y Zaragoza (15 distritos urbanos y 14 barrios rurales). Elige una o varias zonas antes de empezar. El mapa encuadra las divisiones elegidas y atenúa las restantes. «Nueva partida» conserva la selección y «Cambiar ciudad o zonas» vuelve al selector.
+Juego en español para localizar barrios en un mapa mudo. Hay 15 ciudades para elegir: A Coruña, Barcelona, Bilbao, Donostia / San Sebastián, Gijón, Las Palmas de Gran Canaria, Madrid, Málaga, Murcia, Oviedo, Pamplona, Sevilla, València, Valladolid y Zaragoza. [Recuento y fuentes por ciudad](DATA.md)
+
+Elige una o varias zonas antes de empezar. El mapa encuadra las divisiones elegidas y atenúa las restantes. «Nueva partida» conserva la selección y «Cambiar ciudad o zonas» vuelve al selector.
 
 Al terminar puedes consultar tus fallos y volver a jugar solo con esos barrios. Los ríos, lagos y demás superficies de la capa cartográfica de cada ciudad usan el mismo verde del Túria.
 
@@ -47,5 +49,6 @@ Para añadir una ciudad, registra su identificador, nombre y fuentes en `src/cit
 - Ronda completa con los 87 barrios sin repeticiones. Selección de las dos piezas de Mauella con la misma identidad.
 - Chrome con emulación táctil a 390 × 844. Nombre visible, toque exterior, pinza sin consumir intento y selección de la Seu tras ampliar el mapa.
 - Barcelona, Sevilla y Zaragoza. Rondas completas con 73, 108 y 29 preguntas únicas, respectivamente. Selector, cuatro zonas, acierto, fallo y repaso verificados con ratón y con toques emulados.
+- Diez ciudades adicionales. Carga de los 15 mapas, cuatro zonas equilibradas en cada nueva ciudad y rondas automatizadas con 893 preguntas únicas. Con ratón y toques emulados se verificaron aciertos, fallos, abandono, repaso y cambio de ciudad.
 
 La prueba móvil se realizó con emulación. Quedan sin verificar los dispositivos físicos y otros navegadores.

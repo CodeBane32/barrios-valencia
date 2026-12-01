@@ -1,4 +1,4 @@
-import { cities, cityTitle } from './cities';
+import { citiesByName, cityTitle } from './cities';
 import { createNeighborhoodMap } from './map';
 import type { CityData } from './types';
 import { groupNeighborhoods } from './zones';
@@ -65,7 +65,7 @@ export function mountGame(root: HTMLElement, cityData: CityData, onCityChange: (
             <div class="setup-controls">
               <label class="city-picker">Ciudad
                 <select name="city">
-                  ${cities.map(({ id, name }) => `<option value="${id}"${id === city.id ? ' selected' : ''}>${name}</option>`).join('')}
+                  ${citiesByName.map(({ id, name }) => `<option value="${id}"${id === city.id ? ' selected' : ''}>${name}</option>`).join('')}
                 </select>
               </label>
               <fieldset class="zone-picker">

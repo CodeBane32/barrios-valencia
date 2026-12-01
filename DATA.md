@@ -87,3 +87,34 @@ Puedes usar `--source-dir ruta/a/descargas` para regenerar una ciudad sin conexi
 | Barcelona | `barcelona-barris.json`, `bcn-water.json`, `bcn-sea.json` |
 | Sevilla | `sevilla.json`, `sevilla-water.json` |
 | Zaragoza | `zaragoza.json`, `zaragoza-water.json`, `zaragoza-minor-water.json` |
+
+## Diez ciudades adicionales
+
+Cada carpeta contiene una entidad por código en `barrios.geojson`, con las partes del mismo barrio agrupadas. Los datos se convierten a WGS 84, se reparan las geometrías inválidas y se ajusta la precisión a siete decimales. Se conserva la denominación de cada fuente, con ajustes de mayúsculas, abreviaturas y grafía. El juego reparte las divisiones en cuatro zonas por centroide.
+
+| Ciudad | Divisiones jugables y fuente | Licencia o condiciones |
+| --- | --- | --- |
+| A Coruña | **109 barrios y sectores**, incluidas dársenas, muelles y otras zonas identificadas por el Concello. Capa 3 «Barrios / AA VV», campos `objectid` y `nom_barrio`. [IDE Coruña](https://ide.coruna.gal/server/rest/services/Publica/CB_DIVISIONES_ADMINISTRATIVAS/MapServer/3) | [Reutilización de datos del Concello](https://www.coruna.gal/encifras/es/datos-abiertos?argIdioma=es) |
+| Bilbao | **40 barrios estadísticos** de Eustat y del Gobierno Vasco, campos `BAR_BARR` y `BAR_DS_O`. Se excluyen seis diseminados. [Límites estadísticos de Euskadi](https://datos.gob.es/es/catalogo/a16003011-limites-estadisticos-de-la-comunidad-autonoma-del-pais-vasco) | [CC BY 3.0](https://www.euskadi.eus/limites-estadisticos-comunidad-autonoma-del-pais-vasco/web01-tramite/es/) |
+| Donostia / San Sebastián | **19 barrios**, campos `KodAuzo` e `IzenAuzo`. Se agrupan las dos entidades de Erdialdea bajo el código 7 y se simplifica la cobertura con una tolerancia de 2 m conservando los bordes compartidos. [Ayuntamiento de Donostia / San Sebastián](https://www.donostia.eus/datosabiertos/catalogo/mapa_auzoak) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| Gijón | **27 barrios del área urbana**, campos `CodeB` y `Barrio` de la capa del SADEI. Incluye El Musel. [Mapas del SADEI](https://sadei.es/sadei/metodos-y-documentacion/mapas_125_1_ap.html) | [Condiciones de reutilización del Principado de Asturias](https://ideas.asturias.es/licencias-terminos-uso) |
+| Las Palmas de Gran Canaria | **112 barrios** del Callejero municipal. Se conservan `OBJECTID` y `NUCL_DS_NOMBRE` y se excluyen diez diseminados. [Callejero municipal](https://datosabiertos.laspalmasgc.es/resource/?ds=callejero-municipal&id=07d4301f-c211-4ea0-9021-a9c63ab0b8a5) | [Condiciones de reutilización municipales](https://datosabiertos.laspalmasgc.es/sabes/) |
+| Málaga | **419 barrios** de la capa «Barrio» del Sistema de Información Cartográfica municipal, campos `NUMBARRIO` y `NOMBARRIO`. [Ayuntamiento de Málaga](https://datosabiertos.malaga.eu/dataset/c69dbf90-a9df-462f-805b-ec8d173b562e) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Murcia | **28 barrios y 55 pedanías** de la capa municipal «Pedanías y barrios WFS V2», campos `id` y `nombre`. La capa geográfica agrupa algunos ámbitos que la relación de juntas municipales desglosa. [Geoportal del Ayuntamiento de Murcia](https://sitam.murcia.es/server/rest/services/pedanias_barrios_WFS_V2/MapServer/10) | [Ordenanza municipal de reutilización](https://web.murcia.es/sites/default/files/2025-02/7197-2017.pdf#page=20) |
+| Oviedo | **29 barrios del área urbana**, campos `CodeB` y `Barrio` de la capa del SADEI. [Mapas del SADEI](https://sadei.es/sadei/metodos-y-documentacion/mapas_125_1_ap.html) | [Condiciones de reutilización del Principado de Asturias](https://ideas.asturias.es/licencias-terminos-uso) |
+| Pamplona | **14 barrios**, campos `ID_N` y `BARRIO`. El Ayuntamiento identifica su delimitación como provisional en la ficha. [Ayuntamiento de Pamplona / Iruñeko Udala](https://datosabiertos.navarra.es/dataset/spapamplona_urba_pol_barrios) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Valladolid | **41 barrios**, campos `CODIGO_BAR` y `NOMBRE_BAR`. Se excluyen los cinco polígonos del código 00, «Extrarradio». [Ayuntamiento de Valladolid](https://gisava.valladolid.es/server/rest/services/Barrios_y_Subzonas_de_Valladolid/MapServer/0) | [Condiciones de reutilización municipales](https://www.valladolid.es/es/temas/hacemos/open-data-datos-abiertos/condiciones-reutilizacion) |
+
+Los archivos `agua.geojson` de estas diez ciudades son extractos derivados de la capa `base/water` de Overture Maps, edición `2026-11-18.0`, a partir de datos de © OpenStreetMap contributors. Se guardan por separado bajo **ODbL 1.0**. El proceso extrae las superficies poligonales, recorta el agua interior a los límites jugables y extiende el encuadre de la costa a los alrededores. El juego dibuja estas capas locales sin conectarse a Overture ni a OpenStreetMap. [Datos y atribución de Overture Maps Foundation](https://docs.overturemaps.org/attribution/) · [OpenStreetMap y licencia ODbL](https://www.openstreetmap.org/copyright)
+
+### Actualización de estas diez ciudades
+
+Con Python 3.10 o posterior, `curl` y, para Gijón u Oviedo, `tar` de Windows o `bsdtar` en otras plataformas:
+
+```sh
+python -m pip install "shapely>=2.1" "pyshp>=3" pyproj duckdb
+python scripts/update-more-cities.py malaga murcia las-palmas bilbao valladolid gijon oviedo coruna pamplona donostia
+pnpm build
+```
+
+Puedes pasar los identificadores de las ciudades que quieras actualizar. Usa `--source-dir ruta/a/descargas` con los originales de límites nombrados en `SOURCES` del script. La descarga de hidrografía sigue consultando la edición de Overture indicada arriba.
