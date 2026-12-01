@@ -6,13 +6,14 @@ from pathlib import Path
 
 import duckdb
 from pyproj import Transformer
-from shapely import from_wkb, make_valid, transform, union_all
+from shapely import from_wkb, make_valid, set_precision, transform, union_all
 from shapely.geometry import box, mapping, shape
 
 
 ROOT = Path(__file__).resolve().parents[1] / "public" / "data"
 COASTAL_CRS = {
     "barcelona": 25831,
+    "canarias": 4083,
     "coruna": 25829,
     "donostia": 25830,
     "gijon": 25830,
@@ -39,19 +40,34 @@ def polygons(geometry):
             yield from polygons(part)
 
 
-def fetch_sea(db, extent):
+def fetch_water(db, extent, ocean):
     west, south, east, north = extent.bounds
     rows = db.execute("""
         SELECT ST_AsWKB(geometry)
         FROM read_parquet(?)
-        WHERE subtype = 'ocean'
+        WHERE (subtype = 'ocean') = ?
+          AND subtype IN ('ocean', 'river', 'stream', 'lake', 'pond', 'reservoir', 'canal', 'water')
+          AND ST_GeometryType(geometry) IN ('POLYGON', 'MULTIPOLYGON')
           AND bbox.xmax >= ? AND bbox.xmin <= ? AND bbox.ymax >= ? AND bbox.ymin <= ?
-    """, [f"s3://overturemaps-us-west-2/release/{OVERTURE}/theme=base/type=water/*", west, east, south, north]).fetchall()
+    """, [f"s3://overturemaps-us-west-2/release/{OVERTURE}/theme=base/type=water/*", ocean, west, east, south, north]).fetchall()
     return union_all([
         part
         for (wkb,) in rows
         for part in polygons(make_valid(from_wkb(wkb)).intersection(extent))
     ]).simplify(0.000018, preserve_topology=True)
+
+
+def water_collection(geometry):
+    return {"type": "FeatureCollection", "features": [] if geometry.is_empty else [
+        {"type": "Feature", "properties": {"stroke": False}, "geometry": mapping(geometry)}
+    ]}
+
+
+def compact_canarias_water(geometry, ocean):
+    if ocean:
+        return set_precision(geometry.simplify(0.00016, preserve_topology=True), 1e-7)
+    parts = [part.simplify(0.00008, preserve_topology=True) for part in polygons(geometry) if part.area >= 1e-7]
+    return set_precision(union_all(parts), 1e-7)
 
 
 def update_city(city, db):
@@ -61,16 +77,19 @@ def update_city(city, db):
     projected = [(ident, make_valid(transform(geometry, to_meters, interleaved=False))) for ident, geometry in neighborhoods]
     territory = union_all([geometry for _, geometry in projected])
     window = box(*territory.bounds)
-    margin = 30_000 if city == "valencia" else MARINE_DISTANCE + SHORE_TOLERANCE
-    extent = box(*transform(window.buffer(margin), to_wgs84, interleaved=False).bounds)
-    sea = fetch_sea(db, extent)
+    wgs84_territory = union_all([geometry for _, geometry in neighborhoods])
+    if city == "canarias":
+        west, south, east, north = wgs84_territory.bounds
+        extent = box(west - 5, south - 9, east + 5, north + 9)
+    else:
+        margin = 30_000 if city == "valencia" else MARINE_DISTANCE + SHORE_TOLERANCE
+        extent = box(*transform(window.buffer(margin), to_wgs84, interleaved=False).bounds)
+    sea = fetch_water(db, extent, ocean=True)
     if sea.is_empty:
         raise ValueError(f"No se encontró mar junto a {city}.")
     result = {"boundsByNeighborhood": {}}
-    if city == "valencia":
-        result["sea"] = {"type": "FeatureCollection", "features": [
-            {"type": "Feature", "properties": {"stroke": False}, "geometry": mapping(sea)}
-        ]}
+    if city in {"valencia", "canarias"}:
+        result["sea"] = water_collection(compact_canarias_water(sea, ocean=True) if city == "canarias" else sea)
     else:
         # Use the sea as already drawn, while keeping rivers out of the coastal framing.
         water = union_all([make_valid(shape(f["geometry"])) for f in load_city_features(city, "agua")])
@@ -86,6 +105,13 @@ def update_city(city, db):
 
     if not result["boundsByNeighborhood"]:
         raise ValueError(f"No se encontraron barrios costeros en {city}.")
+    if city == "canarias":
+        water = fetch_water(db, wgs84_territory.envelope, ocean=False)
+        inland = union_all(list(polygons(make_valid(water.intersection(wgs84_territory)))))
+        (ROOT / city / "agua.geojson").write_text(
+            json.dumps(water_collection(compact_canarias_water(inland, ocean=False)), separators=(",", ":")) + "\n",
+            encoding="utf-8",
+        )
     (ROOT / city / "costa.json").write_text(json.dumps(result, separators=(",", ":")) + "\n", encoding="utf-8")
     print(f"{city}: {len(result['boundsByNeighborhood'])} barrios con margen de mar", flush=True)
 

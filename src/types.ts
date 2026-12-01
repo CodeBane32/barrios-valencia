@@ -2,7 +2,7 @@ import type { FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 
 export type NeighborhoodCollection = FeatureCollection<
   Polygon | MultiPolygon,
-  { id: string; nombre: string }
+  { id: string; nombre: string; island?: string }
 >;
 
 export type WaterCollection = FeatureCollection<Polygon | MultiPolygon, { stroke?: boolean }>;
@@ -23,6 +23,11 @@ export interface ZoneCut {
   latitude: number;
 }
 
+export interface IslandGroup {
+  id: string;
+  label: string;
+}
+
 export interface CityDefinition {
   id: string;
   name: string;
@@ -34,6 +39,7 @@ export interface CityDefinition {
   };
   overview?: CityOverview;
   zoneCut?: ZoneCut;
+  islandGroups?: readonly IslandGroup[];
   attribution: readonly { label: string; href: string }[];
 }
 

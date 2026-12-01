@@ -1,4 +1,4 @@
-import type { NeighborhoodCollection, ZoneCut } from './types';
+import type { IslandGroup, NeighborhoodCollection, ZoneCut } from './types';
 
 const zoneLabels = [
   { id: 'noroeste', label: 'Noroeste' },
@@ -41,7 +41,18 @@ function centroid(geometry: Neighborhood['geometry']): [number, number] {
   return [longitude / totalArea, latitude / totalArea];
 }
 
-export function groupNeighborhoods(data: NeighborhoodCollection, cut?: ZoneCut) {
+export function groupNeighborhoods(data: NeighborhoodCollection, cut?: ZoneCut, islands?: readonly IslandGroup[]) {
+  if (islands) {
+    const groups = islands.map((island) => ({ ...island, neighborhoodIds: new Set<string>() }));
+    const byId = new Map(groups.map((group) => [group.id, group]));
+    for (const { properties } of data.features) {
+      const group = properties.island && byId.get(properties.island);
+      if (!group) throw new Error(`El municipio ${properties.nombre} no tiene una isla de juego.`);
+      group.neighborhoodIds.add(properties.id);
+    }
+    return groups;
+  }
+
   const zones = zoneLabels.map((zone) => ({ ...zone, neighborhoodIds: new Set<string>() }));
   const neighborhoods = data.features.map(({ properties, geometry }) => {
     const [longitude, latitude] = centroid(geometry);

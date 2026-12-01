@@ -46,13 +46,13 @@ export function mountGame(root: HTMLElement, cityData: CityData, onCityChange: (
   const pluralHeading = plural[0].toUpperCase() + plural.slice(1);
   const neighborhoods = data.features.map((feature) => feature.properties);
   const neighborhoodsById = new Map(neighborhoods.map((neighborhood) => [neighborhood.id, neighborhood]));
-  const zones = groupNeighborhoods(data, city.zoneCut);
+  const zones = groupNeighborhoods(data, city.zoneCut, city.islandGroups);
 
   root.innerHTML = `
     <main class="neighborhood-game" data-screen="intro">
       <header class="game-header">
         <h1>${cityTitle(city)}</h1>
-        <p>Aprende a localizar los ${plural} de la ciudad, uno a uno.</p>
+        <p>Aprende a localizar los ${plural} en el mapa, uno a uno.</p>
       </header>
 
       <div class="game-layout">
@@ -63,13 +63,13 @@ export function mountGame(root: HTMLElement, cityData: CityData, onCityChange: (
               <p>${city.units?.description ?? 'Elige las zonas de la partida y localiza sus barrios en el mapa.'}</p>
             </div>
             <div class="setup-controls">
-              <label class="city-picker">Ciudad
+              <label class="city-picker">Mapa
                 <select name="city">
                   ${citiesByName.map(({ id, name }) => `<option value="${id}"${id === city.id ? ' selected' : ''}>${name}</option>`).join('')}
                 </select>
               </label>
               <fieldset class="zone-picker">
-                <legend>Zonas de juego</legend>
+                <legend>${city.islandGroups ? 'Islas de la partida' : 'Zonas de juego'}</legend>
                 <div class="zone-grid">
                   ${zones.map(({ id, label, neighborhoodIds }) => `
                     <label class="zone-option">
@@ -115,7 +115,7 @@ export function mountGame(root: HTMLElement, cityData: CityData, onCityChange: (
             <div class="results-actions">
               <button class="game-button" data-action="restart" type="button">Nueva partida</button>
               <button class="game-button secondary-button" data-action="review" type="button" hidden>Repasar errores</button>
-              <button class="game-button secondary-button" data-action="settings" type="button">Cambiar ciudad o zonas</button>
+              <button class="game-button secondary-button" data-action="settings" type="button">${city.islandGroups ? 'Cambiar mapa o islas' : 'Cambiar mapa o zonas'}</button>
             </div>
           </section>
         </section>
@@ -198,7 +198,8 @@ export function mountGame(root: HTMLElement, cityData: CityData, onCityChange: (
     selectedNeighborhoods = neighborhoods.filter(({ id }) => chosenIds.has(id));
     const count = selectedNeighborhoods.length;
     startButton.disabled = count === 0;
-    zoneSummary.textContent = count ? `${count} ${plural} en la partida` : 'Elige al menos una zona';
+    zoneSummary.textContent = count ? `${count} ${plural} en la partida` :
+      city.islandGroups ? 'Elige al menos una isla' : 'Elige al menos una zona';
     map.setNeighborhoods(chosenIds);
   }
 

@@ -131,3 +131,18 @@ Regenera los encuadres después de actualizar los límites o las capas de agua.
 python -m pip install "shapely>=2.1" pyproj duckdb
 python scripts/update-coast.py valencia barcelona coruna donostia gijon las-palmas malaga
 ```
+
+## Canarias
+
+El mapa incluye los 88 municipios del archipiélago. Los recintos, los códigos municipales y los nombres proceden de la colección de unidades administrativas del Instituto Geográfico Nacional. Los códigos de isla `codnut3` determinan los grupos de juego. Teguise conserva como una sola entidad sus partes en Lanzarote, La Graciosa y los islotes anexos. [Unidades administrativas del IGN](https://api-features.ign.es/collections/administrativeunit) · [La Graciosa y Teguise](https://www.miteco.gob.es/ca/parques-nacionales-oapn/centros-fincas/graciosa/ficha-tecnica.html)
+
+Obra derivada de Unidades Administrativas del IGN, CC BY 4.0, ign.es. Los recintos se guardan en WGS 84 y se simplifican conjuntamente con una tolerancia de 8 m cuando la cobertura permite conservar los límites compartidos. Las capas de mar y agua interior provienen de Overture Maps, edición `2026-11-18.0`, a partir de datos de © OpenStreetMap contributors bajo ODbL 1.0. Se simplifican las láminas de agua y se filtran las más pequeñas para reducir el peso del mapa. [Licencia del IGN](https://www.ign.es/resources/licencia/Condiciones_licenciaUso_IGN.pdf) · [Licencia y atribución de Overture](https://docs.overturemaps.org/attribution/)
+
+Para actualizar el mapa, ejecuta estos comandos con Python y `curl` disponibles. `--source` acepta una descarga previa con los 88 recintos en una colección GeoJSON.
+
+```sh
+python -m pip install "shapely>=2.1" pyproj duckdb
+python scripts/update-canarias.py
+python scripts/update-coast.py canarias
+pnpm build
+```

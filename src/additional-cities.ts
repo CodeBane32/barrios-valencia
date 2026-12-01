@@ -12,6 +12,29 @@ const asturiasSource = {
 
 export const additionalCities = [
   {
+    id: 'canarias',
+    name: 'Canarias',
+    coastal: true,
+    units: {
+      singular: 'municipio',
+      plural: 'municipios',
+      description: 'Juega en todo el archipiélago o elige las islas que quieras practicar.',
+    },
+    islandGroups: [
+      { id: 'el-hierro', label: 'El Hierro' },
+      { id: 'la-palma', label: 'La Palma' },
+      { id: 'la-gomera', label: 'La Gomera' },
+      { id: 'tenerife', label: 'Tenerife' },
+      { id: 'gran-canaria', label: 'Gran Canaria' },
+      { id: 'fuerteventura', label: 'Fuerteventura' },
+      { id: 'lanzarote', label: 'Lanzarote y La Graciosa' },
+    ],
+    attribution: [
+      { label: 'Obra derivada de Unidades Administrativas del IGN · CC BY 4.0', href: 'https://api-features.ign.es/collections/administrativeunit' },
+      waterSource,
+    ],
+  },
+  {
     id: 'malaga',
     name: 'Málaga',
     coastal: true,

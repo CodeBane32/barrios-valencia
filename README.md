@@ -2,9 +2,9 @@
 
 [Jugar en GitHub Pages](https://codebane32.github.io/barrios-valencia/)
 
-Juego en español para localizar barrios en un mapa mudo. Hay 15 ciudades para elegir: A Coruña, Barcelona, Bilbao, Donostia / San Sebastián, Gijón, Las Palmas de Gran Canaria, Madrid, Málaga, Murcia, Oviedo, Pamplona, Sevilla, València, Valladolid y Zaragoza. [Recuento y fuentes por ciudad](DATA.md)
+Juego en español para localizar divisiones en un mapa mudo. Hay 15 ciudades para elegir: A Coruña, Barcelona, Bilbao, Donostia / San Sebastián, Gijón, Las Palmas de Gran Canaria, Madrid, Málaga, Murcia, Oviedo, Pamplona, Sevilla, València, Valladolid y Zaragoza. El mapa de Canarias permite practicar con los 88 municipios de todo el archipiélago o elegir las islas de la partida. [Recuentos y fuentes](DATA.md)
 
-Elige una o varias zonas antes de empezar. El mapa encuadra las divisiones elegidas y atenúa las restantes. «Nueva partida» conserva la selección y «Cambiar ciudad o zonas» vuelve al selector.
+Elige una o varias zonas antes de empezar. El mapa encuadra las divisiones elegidas y atenúa las restantes. «Nueva partida» conserva la selección y «Cambiar mapa o zonas» vuelve al selector.
 
 Los encuadres iniciales con litoral incluyen una franja de al menos dos kilómetros de mar abierto. Al pasar a la siguiente pregunta, el mapa vuelve al encuadre de la ronda con un 44 % más de zoom respecto a la vista amplia. «Restablecer encuadre» recupera esa vista.
 
@@ -52,5 +52,6 @@ Para añadir una ciudad, registra su identificador, nombre y fuentes en `src/cit
 - Chrome con emulación táctil a 390 × 844. Nombre visible, toque exterior, pinza sin consumir intento y selección de la Seu tras ampliar el mapa.
 - Barcelona, Sevilla y Zaragoza. Rondas completas con 73, 108 y 29 preguntas únicas, respectivamente. Selector, cuatro zonas, acierto, fallo y repaso verificados con ratón y con toques emulados.
 - Diez ciudades adicionales. Carga de los 15 mapas, cuatro zonas equilibradas en cada nueva ciudad y rondas automatizadas con 893 preguntas únicas. Con ratón y toques emulados se verificaron aciertos, fallos, abandono, repaso y cambio de ciudad.
+- Canarias. Ronda completa de 88 municipios sin repeticiones, partida por islas, selección de Teguise desde La Graciosa con ratón y toque, repaso y cambio al mapa de Las Palmas de Gran Canaria.
 
 La prueba móvil se realizó con emulación. Quedan sin verificar los dispositivos físicos y otros navegadores.
