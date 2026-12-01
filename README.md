@@ -6,6 +6,8 @@ Juego en español para localizar barrios en un mapa mudo. Hay 15 ciudades para e
 
 Elige una o varias zonas antes de empezar. El mapa encuadra las divisiones elegidas y atenúa las restantes. «Nueva partida» conserva la selección y «Cambiar ciudad o zonas» vuelve al selector.
 
+Los encuadres con litoral incluyen una franja de al menos dos kilómetros de mar abierto.
+
 Al terminar puedes consultar tus fallos y volver a jugar solo con esos barrios. Los ríos, lagos y mares se dibujan en un azul marino suave.
 
 Al fallar, el barrio elegido aparece en rojo durante la corrección y el correcto queda en ámbar al avanzar. Los barrios acertados quedan en verde. Las marcas se limpian al empezar otra ronda.

@@ -1,6 +1,6 @@
 import type { CityDefinition } from './types';
 
-const waterSource = {
+export const waterSource = {
   label: '© OpenStreetMap contributors, Overture Maps Foundation · ODbL',
   href: 'https://www.openstreetmap.org/copyright',
 };
@@ -14,6 +14,7 @@ export const additionalCities = [
   {
     id: 'malaga',
     name: 'Málaga',
+    coastal: true,
     attribution: [
       { label: 'Ayuntamiento de Málaga · CC BY 4.0', href: 'https://datosabiertos.malaga.eu/dataset/c69dbf90-a9df-462f-805b-ec8d173b562e' },
       waterSource,
@@ -35,6 +36,7 @@ export const additionalCities = [
   {
     id: 'las-palmas',
     name: 'Las Palmas de Gran Canaria',
+    coastal: true,
     attribution: [
       { label: 'Ayuntamiento de Las Palmas de Gran Canaria', href: 'https://datosabiertos.laspalmasgc.es/resource/?ds=callejero-municipal&id=07d4301f-c211-4ea0-9021-a9c63ab0b8a5' },
       waterSource,
@@ -59,6 +61,7 @@ export const additionalCities = [
   {
     id: 'gijon',
     name: 'Gijón',
+    coastal: true,
     units: {
       singular: 'barrio',
       plural: 'barrios',
@@ -79,6 +82,7 @@ export const additionalCities = [
   {
     id: 'coruna',
     name: 'A Coruña',
+    coastal: true,
     units: {
       singular: 'barrio o sector',
       plural: 'barrios y sectores',
@@ -100,6 +104,7 @@ export const additionalCities = [
   {
     id: 'donostia',
     name: 'Donostia / San Sebastián',
+    coastal: true,
     attribution: [
       { label: 'Donostiako Udala / Ayuntamiento de San Sebastián', href: 'https://www.donostia.eus/datosabiertos/catalogo/mapa_auzoak' },
       waterSource,

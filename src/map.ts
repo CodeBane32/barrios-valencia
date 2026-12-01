@@ -86,7 +86,7 @@ const waterStyle: PolylineOptions = {
 
 export function createNeighborhoodMap(
   container: HTMLElement,
-  { city, neighborhoods: data, water }: CityData,
+  { city, neighborhoods: data, water, coast }: CityData,
   onSelect: (id: string) => void,
 ): NeighborhoodMap {
   container.classList.add("neighborhood-map", "neighborhood-map--selecting");
@@ -112,6 +112,11 @@ export function createNeighborhoodMap(
   const omittedFromOverview = new Set(city.overview?.omitNeighborhoodIds);
   let activeNeighborhoods: ReadonlySet<string> | undefined;
   const overviewBounds = latLngBounds([]);
+  const allCoast = latLngBounds([]);
+  const overviewCoast = latLngBounds([]);
+  const coastByNeighborhood = new Map(Object.entries(coast?.boundsByNeighborhood ?? {}).map(
+    ([id, [west, south, east, north]]) => [id, latLngBounds([south, west], [north, east])],
+  ));
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   function trackPointerDown(event: PointerEvent): void {
@@ -146,8 +151,11 @@ export function createNeighborhoodMap(
 
       const id = feature.properties.id;
       paths.set(id, layer);
+      const shore = coastByNeighborhood.get(id);
+      if (shore) allCoast.extend(shore);
       if (!omittedFromOverview.has(id)) {
         overviewBounds.extend(layer.getBounds());
+        if (shore) overviewCoast.extend(shore);
       }
       layer.on("click", () => {
         // Leaflet discards drag clicks. A pinch can still emit a synthetic click.
@@ -161,7 +169,7 @@ export function createNeighborhoodMap(
   const waterPane = map.createPane("water");
   waterPane.style.zIndex = "405";
   waterPane.style.pointerEvents = "none";
-  geoJSON(water, {
+  geoJSON([...water.features, ...(coast?.sea?.features ?? [])], {
     pane: "water",
     interactive: false,
     style: (feature) => feature?.properties.stroke === false
@@ -193,6 +201,7 @@ export function createNeighborhoodMap(
     : undefined;
   let fullscreen = false;
   let zoneBounds: LatLngBounds | undefined;
+  let zoneCoast = latLngBounds([]);
   let correctionBounds: LatLngBounds | undefined;
   let width = 0;
   let height = 0;
@@ -218,6 +227,17 @@ export function createNeighborhoodMap(
     return latLngBounds(map.unproject(anchor.subtract(halfExtent), 0), map.unproject(anchor.add(halfExtent), 0));
   }
 
+  function withCoast(bounds: LatLngBounds, marine: LatLngBounds): LatLngBounds {
+    return bounds.isValid() && marine.isValid()
+      ? latLngBounds(bounds.getSouthWest(), bounds.getNorthEast()).extend(marine)
+      : bounds;
+  }
+
+  const allFrame = withCoast(allBounds, allCoast);
+  const fullscreenFrame = overviewCenter && allFrame !== allBounds
+    ? boundsCenteredOn(allFrame, overviewCenter)
+    : allFrame;
+
   function fitView(targetBounds: LatLngBounds, animate = false): void {
     const resized = width !== container.clientWidth || height !== container.clientHeight;
     width = container.clientWidth;
@@ -232,25 +252,31 @@ export function createNeighborhoodMap(
       const padding = Math.round(Math.min(width, height) * 0.06);
       const sidePadding = Math.max(Math.min(64, Math.round(width / 4)), padding);
       const fullOverview = fullscreen && targetBounds === allBounds;
+      const frame = targetBounds === zoneBounds ? withCoast(targetBounds, zoneCoast)
+        : targetBounds === allBounds ? allFrame
+          : targetBounds === overviewBounds ? withCoast(targetBounds, overviewCoast)
+            : targetBounds;
       let allNeighborhoodsZoom = 0;
+      let coastalZoomLimit = Infinity;
       if (allBounds.isValid() && (resized || fullOverview)) {
         const horizontalPadding = Math.min(sidePadding, 36);
         const verticalPadding = Math.round(Math.min(width, height) * 0.025);
-        const roomyFit = fitZoom(allBounds, point(sidePadding * 2, padding * 2));
-        const tightFit = fitZoom(allBounds, point(horizontalPadding * 2, verticalPadding * 2));
+        const roomyFit = fitZoom(fullscreenFrame, point(sidePadding * 2, padding * 2));
+        const tightFit = fitZoom(fullscreenFrame, point(horizontalPadding * 2, verticalPadding * 2));
         allNeighborhoodsZoom = Math.min(tightFit, map.getScaleZoom(1.2, roomyFit));
+        if (allFrame !== allBounds) coastalZoomLimit = tightFit;
         if (resized) map.setMinZoom(map.getScaleZoom(0.8, allNeighborhoodsZoom));
       }
       const fullscreenScale = city.overview?.fullscreenScale;
       const overviewZoom = fullOverview && fullscreenScale
-        ? map.getScaleZoom(fullscreenScale, allNeighborhoodsZoom)
+        ? Math.min(map.getScaleZoom(fullscreenScale, allNeighborhoodsZoom), coastalZoomLimit)
         : overviewCenter && !zoneBounds && targetBounds === defaultBounds()
-          ? map.getBoundsZoom(boundsCenteredOn(targetBounds, overviewCenter), false, point(sidePadding * 2, padding * 2))
+          ? map.getBoundsZoom(boundsCenteredOn(frame, overviewCenter), false, point(sidePadding * 2, padding * 2))
           : undefined;
       if (overviewZoom !== undefined) {
         const zoom = overviewZoom;
         const center = overviewCenter ?? map.unproject(
-          map.project(targetBounds.getNorthWest(), zoom).add(map.project(targetBounds.getSouthEast(), zoom)).divideBy(2),
+          map.project(frame.getNorthWest(), zoom).add(map.project(frame.getSouthEast(), zoom)).divideBy(2),
           zoom,
         );
         if (animated) map.flyTo(center, zoom, { duration: 0.25 });
@@ -262,9 +288,9 @@ export function createNeighborhoodMap(
         paddingBottomRight: [sidePadding, padding],
       };
       if (animated) {
-        map.flyToBounds(targetBounds, { ...options, duration: 0.25 });
+        map.flyToBounds(frame, { ...options, duration: 0.25 });
       } else {
-        map.fitBounds(targetBounds, { ...options, animate: false });
+        map.fitBounds(frame, { ...options, animate: false });
       }
     } else {
       map.setView([0, 0], map.getMinZoom(), { animate: false });
@@ -343,9 +369,12 @@ export function createNeighborhoodMap(
     setNeighborhoods(ids) {
       activeNeighborhoods = ids.size === paths.size ? undefined : ids;
       const bounds = latLngBounds([]);
+      zoneCoast = latLngBounds([]);
       for (const id of activeNeighborhoods ?? []) {
         const path = paths.get(id);
         if (path) bounds.extend(path.getBounds());
+        const shore = coastByNeighborhood.get(id);
+        if (shore) zoneCoast.extend(shore);
       }
       zoneBounds = bounds.isValid() ? bounds : undefined;
       setHighlights();

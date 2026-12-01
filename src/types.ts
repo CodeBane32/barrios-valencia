@@ -7,6 +7,11 @@ export type NeighborhoodCollection = FeatureCollection<
 
 export type WaterCollection = FeatureCollection<Polygon | MultiPolygon, { stroke?: boolean }>;
 
+export interface CoastData {
+  boundsByNeighborhood: Record<string, [west: number, south: number, east: number, north: number]>;
+  sea?: WaterCollection;
+}
+
 export interface CityOverview {
   centerNeighborhoodId?: string;
   omitNeighborhoodIds?: readonly string[];
@@ -21,6 +26,7 @@ export interface ZoneCut {
 export interface CityDefinition {
   id: string;
   name: string;
+  coastal?: boolean;
   units?: {
     singular: string;
     plural: string;
@@ -35,4 +41,5 @@ export interface CityData {
   city: CityDefinition;
   neighborhoods: NeighborhoodCollection;
   water: WaterCollection;
+  coast?: CoastData;
 }
