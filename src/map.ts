@@ -74,10 +74,10 @@ const inactiveStyle: PathOptions = {
 
 const waterStyle: PolylineOptions = {
   className: "water-outline",
-  color: "#829f90",
+  color: "#66829a",
   weight: 0.65,
   opacity: 1,
-  fillColor: "#8ca999",
+  fillColor: "#7893a9",
   fillOpacity: 1,
   lineJoin: "round",
   lineCap: "round",
