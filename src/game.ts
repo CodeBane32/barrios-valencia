@@ -4,6 +4,8 @@ import type { CityData } from './types';
 import { groupNeighborhoods } from './zones';
 import './game.css';
 
+const QUESTION_OVERVIEW_SCALE = 1.224;
+
 interface Neighborhood {
   id: string;
   nombre: string;
@@ -345,7 +347,7 @@ export function mountGame(root: HTMLElement, cityData: CityData, onCityChange: (
     showMapFeedback(activeRound, expected.id, correct ? undefined : selected.id);
 
     const feedbackDuration = correct ? 1050 : 2200;
-    resetViewTimeout = window.setTimeout(() => map.resetView(true, isLastAnswer ? 1 : 1.44), feedbackDuration - 400);
+    resetViewTimeout = window.setTimeout(() => map.resetView(true, isLastAnswer ? 1 : QUESTION_OVERVIEW_SCALE), feedbackDuration - 400);
     feedbackTimeout = window.setTimeout(() => {
       if (isLastAnswer) finishRound();
       else showQuestion(activeRound);

@@ -8,7 +8,7 @@ En «Pueblos y municipios» se puede jugar con los 542 municipios de la Comunita
 
 Elige una o varias zonas antes de empezar. El mapa encuadra las divisiones elegidas y atenúa las restantes. «Nueva partida» conserva la selección y «Cambiar mapa o zonas» vuelve al selector.
 
-Los encuadres iniciales con litoral incluyen una franja de al menos dos kilómetros de mar abierto. Al pasar a la siguiente pregunta, el mapa vuelve al encuadre de la ronda con un 44 % más de zoom respecto a la vista amplia. «Restablecer encuadre» recupera esa vista.
+Los encuadres iniciales con litoral incluyen una franja de al menos dos kilómetros de mar abierto. Al pasar a la siguiente pregunta, el mapa vuelve al encuadre de la ronda con un 22,4 % más de zoom respecto a la vista amplia. «Restablecer encuadre» recupera esa vista.
 
 Al terminar puedes consultar tus fallos y volver a jugar solo con esos barrios. Los ríos, lagos y mares se dibujan en un azul marino suave.
 
