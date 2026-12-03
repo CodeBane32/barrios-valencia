@@ -146,3 +146,20 @@ python scripts/update-canarias.py
 python scripts/update-coast.py canarias
 pnpm build
 ```
+
+## Municipios de la Comunitat Valenciana
+
+El mapa incluye **542 municipios**. Los recuentos por provincia son **141 en Alicante**, **135 en Castellón** y **266 en Valencia**. Los cuatro mapas usan la misma colección. La vista provincial selecciona los códigos INE con prefijo `03`, `12` o `46`. Las preguntas usan el campo `noms_mun` del Institut Cartogràfic Valencià, con las variantes lingüísticas proporcionadas por la fuente. [Delimitación municipal del ICV](https://dadesobertes.gva.es/dataset/delimitacion-territorial-municipios-de-la-comunitat-valenciana)
+
+Los recintos del ICV derivan de las líneas inscritas en el Registro Central de Cartografía, con mejoras geométricas autonómicas y la línea de costa a escala 1:5.000. Se guardan en WGS 84 y se simplifican conjuntamente con una tolerancia de 12 m cuando la cobertura permite conservar los bordes compartidos. La cartografía municipal se reutiliza con atribución al ICV. El Mediterráneo y el agua interior proceden de Overture Maps, edición `2026-11-18.0`, a partir de datos de © OpenStreetMap contributors bajo ODbL 1.0. [Condiciones de uso del ICV](https://geocataleg.gva.es/) · [Atribución de Overture](https://docs.overturemaps.org/attribution/)
+
+Para actualizar la colección común y la capa de agua:
+
+```sh
+python -m pip install "shapely>=2.1" "pyshp>=3" pyproj duckdb
+python scripts/update-valencian-municipalities.py
+python scripts/update-coast.py comunitat-valenciana
+pnpm build
+```
+
+El actualizador de municipios admite `--source ruta/municipios.zip` para usar una descarga previa del servicio WFS del ICV.

@@ -31,6 +31,8 @@ export interface IslandGroup {
 export interface CityDefinition {
   id: string;
   name: string;
+  title?: string;
+  municipalities?: { scope: 'community' } | { scope: 'province'; dataId: string; provinceCode: string };
   coastal?: boolean;
   units?: {
     singular: string;

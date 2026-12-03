@@ -1,4 +1,4 @@
-import { citiesByName, cityTitle } from './cities';
+import { citiesByName, cityTitle, defaultCityId, defaultMunicipalityMapId } from './cities';
 import { createNeighborhoodMap } from './map';
 import type { CityData } from './types';
 import { groupNeighborhoods } from './zones';
@@ -43,10 +43,13 @@ export function mountGame(root: HTMLElement, cityData: CityData, onCityChange: (
   const { city, neighborhoods: data } = cityData;
   const singular = city.units?.singular ?? 'barrio';
   const plural = city.units?.plural ?? 'barrios';
+  const municipalityMode = Boolean(city.municipalities);
   const pluralHeading = plural[0].toUpperCase() + plural.slice(1);
   const neighborhoods = data.features.map((feature) => feature.properties);
   const neighborhoodsById = new Map(neighborhoods.map((neighborhood) => [neighborhood.id, neighborhood]));
   const zones = groupNeighborhoods(data, city.zoneCut, city.islandGroups);
+  const mapOptions = (maps: typeof citiesByName): string => maps.map(({ id, name }) =>
+    `<option value="${id}"${id === city.id ? ' selected' : ''}>${name}</option>`).join('');
 
   root.innerHTML = `
     <main class="neighborhood-game" data-screen="intro">
@@ -63,9 +66,18 @@ export function mountGame(root: HTMLElement, cityData: CityData, onCityChange: (
               <p>${city.units?.description ?? 'Elige las zonas de la partida y localiza sus barrios en el mapa.'}</p>
             </div>
             <div class="setup-controls">
-              <label class="city-picker">Mapa
+              <label class="city-picker">Modalidad
+                <select name="mode">
+                  <option value="barrios"${municipalityMode ? '' : ' selected'}>Barrios</option>
+                  <option value="municipios"${municipalityMode ? ' selected' : ''}>Pueblos y municipios</option>
+                </select>
+              </label>
+              <label class="city-picker">${municipalityMode ? 'Comunidad o provincia' : 'Ciudad'}
                 <select name="city">
-                  ${citiesByName.map(({ id, name }) => `<option value="${id}"${id === city.id ? ' selected' : ''}>${name}</option>`).join('')}
+                  ${municipalityMode
+                    ? `<optgroup label="Comunidades autónomas">${mapOptions(citiesByName.filter(({ municipalities }) => municipalities?.scope === 'community'))}</optgroup>
+                       <optgroup label="Provincias">${mapOptions(citiesByName.filter(({ municipalities }) => municipalities?.scope === 'province'))}</optgroup>`
+                    : mapOptions(citiesByName.filter(({ municipalities }) => !municipalities))}
                 </select>
               </label>
               <fieldset class="zone-picker">
@@ -173,6 +185,7 @@ export function mountGame(root: HTMLElement, cityData: CityData, onCityChange: (
   const zoneSummary = element('.zone-summary');
   const zoneOptions = Array.from(root.querySelectorAll<HTMLInputElement>('input[name="zone"]'));
   const cityPicker = element<HTMLSelectElement>('select[name="city"]');
+  const modePicker = element<HTMLSelectElement>('select[name="mode"]');
 
   element('[data-role="map-count"]').textContent = `${neighborhoods.length} ${plural}`;
 
@@ -186,6 +199,8 @@ export function mountGame(root: HTMLElement, cityData: CityData, onCityChange: (
   const map = createNeighborhoodMap(element('.game-map'), cityData, submitAnswer);
   map.setSelectionEnabled(false);
   cityPicker.addEventListener('change', () => onCityChange(cityPicker.value));
+  modePicker.addEventListener('change', () =>
+    onCityChange(modePicker.value === 'municipios' ? defaultMunicipalityMapId : defaultCityId));
 
   function updateZoneSelection(): void {
     const checkedZones = new Set(zoneOptions.filter((option) => option.checked).map((option) => option.value));

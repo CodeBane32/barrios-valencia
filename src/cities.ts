@@ -1,4 +1,5 @@
 import { additionalCities, waterSource } from './additional-cities';
+import { valencianCommunity, valencianProvinces } from './municipality-maps';
 import type { CityData, CityDefinition, CoastData, NeighborhoodCollection, WaterCollection } from './types';
 
 export const cities: readonly CityDefinition[] = [
@@ -57,18 +58,24 @@ export const cities: readonly CityDefinition[] = [
     ],
   },
   ...additionalCities,
+  valencianCommunity,
+  ...valencianProvinces,
 ];
 
 export const citiesByName = [...cities].sort((a, b) => a.name.localeCompare(b.name, 'es'));
+export const defaultCityId = cities[0].id;
+export const defaultMunicipalityMapId = valencianCommunity.id;
 
 export function cityTitle(city: CityDefinition): string {
   const units = city.units?.plural ?? 'barrios';
-  return `${units[0].toUpperCase()}${units.slice(1)} de ${city.name}`;
+  return city.title ?? `${units[0].toUpperCase()}${units.slice(1)} de ${city.name}`;
 }
 
 export async function loadCity(city: CityDefinition, signal: AbortSignal): Promise<CityData> {
+  const province = city.municipalities?.scope === 'province' ? city.municipalities : undefined;
+  const dataId = province?.dataId ?? city.id;
   async function loadLocal(file: string): Promise<Response> {
-    const response = await fetch(`${import.meta.env.BASE_URL}data/${city.id}/${file}`, { signal });
+    const response = await fetch(`${import.meta.env.BASE_URL}data/${dataId}/${file}`, { signal });
     if (!response.ok) throw new Error(`${city.id}/${file}: HTTP ${response.status}`);
     return response;
   }
@@ -83,11 +90,15 @@ export async function loadCity(city: CityDefinition, signal: AbortSignal): Promi
     return collection;
   }
 
-  const [neighborhoods, water, coast] = await Promise.all([
+  const [collection, water, coast] = await Promise.all([
     loadCollection<NeighborhoodCollection>('barrios'),
     loadCollection<WaterCollection>('agua'),
     city.coastal ? loadLocal('costa.json').then((response): Promise<CoastData> => response.json()) : undefined,
   ]);
+  const neighborhoods = province ? {
+    ...collection,
+    features: collection.features.filter(({ properties }) => properties.id.startsWith(province.provinceCode)),
+  } : collection;
   if (!neighborhoods.features.length) throw new Error(`El mapa de ${city.name} está vacío.`);
 
   return { city, neighborhoods, water, coast };

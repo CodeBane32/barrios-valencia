@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1] / "public" / "data"
 COASTAL_CRS = {
     "barcelona": 25831,
     "canarias": 4083,
+    "comunitat-valenciana": 25830,
     "coruna": 25829,
     "donostia": 25830,
     "gijon": 25830,
@@ -24,6 +25,7 @@ COASTAL_CRS = {
 MARINE_DISTANCE = 2000
 SHORE_TOLERANCE = 120
 OVERTURE = "2026-11-18.0"
+REGIONAL_PADDING = {"canarias": (5, 9), "comunitat-valenciana": (3, 3)}
 
 
 def load_city_features(city, layer):
@@ -63,7 +65,7 @@ def water_collection(geometry):
     ]}
 
 
-def compact_canarias_water(geometry, ocean):
+def compact_regional_water(geometry, ocean):
     if ocean:
         return set_precision(geometry.simplify(0.00016, preserve_topology=True), 1e-7)
     parts = [part.simplify(0.00008, preserve_topology=True) for part in polygons(geometry) if part.area >= 1e-7]
@@ -78,9 +80,11 @@ def update_city(city, db):
     territory = union_all([geometry for _, geometry in projected])
     window = box(*territory.bounds)
     wgs84_territory = union_all([geometry for _, geometry in neighborhoods])
-    if city == "canarias":
+    regional_padding = REGIONAL_PADDING.get(city)
+    if regional_padding:
+        longitude_padding, latitude_padding = regional_padding
         west, south, east, north = wgs84_territory.bounds
-        extent = box(west - 5, south - 9, east + 5, north + 9)
+        extent = box(west - longitude_padding, south - latitude_padding, east + longitude_padding, north + latitude_padding)
     else:
         margin = 30_000 if city == "valencia" else MARINE_DISTANCE + SHORE_TOLERANCE
         extent = box(*transform(window.buffer(margin), to_wgs84, interleaved=False).bounds)
@@ -88,8 +92,8 @@ def update_city(city, db):
     if sea.is_empty:
         raise ValueError(f"No se encontró mar junto a {city}.")
     result = {"boundsByNeighborhood": {}}
-    if city in {"valencia", "canarias"}:
-        result["sea"] = water_collection(compact_canarias_water(sea, ocean=True) if city == "canarias" else sea)
+    if city == "valencia" or regional_padding:
+        result["sea"] = water_collection(compact_regional_water(sea, ocean=True) if regional_padding else sea)
     else:
         # Use the sea as already drawn, while keeping rivers out of the coastal framing.
         water = union_all([make_valid(shape(f["geometry"])) for f in load_city_features(city, "agua")])
@@ -105,11 +109,11 @@ def update_city(city, db):
 
     if not result["boundsByNeighborhood"]:
         raise ValueError(f"No se encontraron barrios costeros en {city}.")
-    if city == "canarias":
+    if regional_padding:
         water = fetch_water(db, wgs84_territory.envelope, ocean=False)
-        inland = union_all(list(polygons(make_valid(water.intersection(wgs84_territory)))))
+        inland = make_valid(water.intersection(wgs84_territory))
         (ROOT / city / "agua.geojson").write_text(
-            json.dumps(water_collection(compact_canarias_water(inland, ocean=False)), separators=(",", ":")) + "\n",
+            json.dumps(water_collection(compact_regional_water(inland, ocean=False)), separators=(",", ":")) + "\n",
             encoding="utf-8",
         )
     (ROOT / city / "costa.json").write_text(json.dumps(result, separators=(",", ":")) + "\n", encoding="utf-8")

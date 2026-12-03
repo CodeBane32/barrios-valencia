@@ -14,6 +14,7 @@ export const additionalCities = [
   {
     id: 'canarias',
     name: 'Canarias',
+    municipalities: { scope: 'community' },
     coastal: true,
     units: {
       singular: 'municipio',
