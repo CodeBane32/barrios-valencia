@@ -53,6 +53,13 @@ const correctStyle: PathOptions = {
   fillColor: "#32735a",
 };
 
+const answerRevealStyle: PathOptions = {
+  ...neighborhoodStyle,
+  color: "#f3f8ff",
+  weight: 2,
+  fillColor: "#376eb2",
+};
+
 const mistakeStyle: PathOptions = {
   ...neighborhoodStyle,
   color: "#fff7e6",
@@ -328,7 +335,7 @@ export function createNeighborhoodMap(
       const revealed = !inactive && revealedIds?.has(id) === true;
       let style = inactive ? inactiveStyle : neighborhoodStyle;
       if (id === correctId) {
-        style = correctStyle;
+        style = incorrectId === undefined ? correctStyle : answerRevealStyle;
       } else if (id === incorrectId) {
         style = incorrectStyle;
       } else if (solved) {

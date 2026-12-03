@@ -12,7 +12,7 @@ Los encuadres iniciales con litoral incluyen una franja de al menos dos kilómet
 
 Al terminar puedes consultar tus fallos y volver a jugar solo con esos barrios. Los ríos, lagos y mares se dibujan en un azul marino suave.
 
-Al fallar, el barrio elegido aparece en rojo durante la corrección y el correcto queda en ámbar al avanzar. Los barrios acertados quedan en verde. Las marcas se limpian al empezar otra ronda.
+Al fallar, el barrio elegido aparece en rojo y el correcto aparece en azul durante la corrección. Al avanzar, el barrio revelado queda en amarillo ámbar. Los barrios acertados quedan en verde. Las marcas se limpian al empezar otra ronda.
 
 En València, el encuadre general con todas las zonas abarca desde los Poblados del Norte hasta Castellar-l’Oliveral. Desplaza el mapa hacia el sur para llegar a Pinedo, el Saler, el Palmar y el Perellonet. En Madrid, el encuadre general abarca todo el municipio.
 
