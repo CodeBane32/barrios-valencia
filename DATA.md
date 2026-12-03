@@ -163,3 +163,18 @@ pnpm build
 ```
 
 El actualizador de municipios admite `--source ruta/municipios.zip` para usar una descarga previa del servicio WFS del ICV.
+
+## Provincia de Cuenca
+
+El mapa incluye los **238 municipios** de la provincia, distribuidos en cuatro zonas de 59 o 60 municipios. Los recintos, nombres y códigos INE proceden de la colección de unidades administrativas del IGN, filtrada por el código `ES423` y el nivel `Municipio`. Cada código del INE tiene una entidad, incluso cuando el término municipal tiene varias partes. [Unidades administrativas del IGN](https://api-features.ign.es/collections/administrativeunit) · [Recuento oficial del INE](https://www.ine.es/daco/daco42/codmun/cod_num_muni_provincia_ccaa.htm)
+
+Obra derivada de Unidades Administrativas del IGN, CC BY 4.0, ign.es. Los recintos se guardan en WGS 84 y se simplifican conjuntamente con una tolerancia de 8 m cuando la cobertura permite conservar los bordes compartidos. Las aguas interiores proceden de Overture Maps, edición `2026-11-18.0`, a partir de datos de © OpenStreetMap contributors bajo ODbL 1.0. [Licencia del IGN](https://www.ign.es/resources/licencia/Condiciones_licenciaUso_IGN.pdf) · [Atribución de Overture](https://docs.overturemaps.org/attribution/)
+
+Para actualizar el mapa con Python y `curl` disponibles:
+
+```sh
+python -m pip install "shapely>=2.1" pyproj duckdb
+python scripts/update_ign_municipalities.py cuenca-provincia
+python scripts/update-coast.py cuenca-provincia
+pnpm build
+```

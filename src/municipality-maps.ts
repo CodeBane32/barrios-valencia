@@ -2,6 +2,7 @@ import { waterSource } from './additional-cities';
 import type { CityDefinition } from './types';
 
 const units = { singular: 'municipio', plural: 'municipios' };
+const provinceUnits = { ...units, description: 'Elige las zonas de la provincia y localiza sus municipios en el mapa.' };
 const attribution = [
   { label: 'Institut Cartogràfic Valencià · Municipios', href: 'https://dadesobertes.gva.es/dataset/delimitacion-territorial-municipios-de-la-comunitat-valenciana' },
   waterSource,
@@ -26,6 +27,17 @@ export const valencianProvinces: readonly CityDefinition[] = [
   name,
   coastal: true,
   municipalities: { scope: 'province', dataId: valencianCommunity.id, provinceCode },
-  units: { ...units, description: 'Elige las zonas de la provincia y localiza sus municipios en el mapa.' },
+  units: provinceUnits,
   attribution,
 }));
+
+export const cuencaProvince = {
+  id: 'cuenca-provincia',
+  name: 'Cuenca',
+  municipalities: { scope: 'province', provinceCode: '16' },
+  units: provinceUnits,
+  attribution: [
+    { label: 'Obra derivada de Unidades Administrativas del IGN · CC BY 4.0 · ign.es', href: 'https://api-features.ign.es/collections/administrativeunit' },
+    waterSource,
+  ],
+} satisfies CityDefinition;

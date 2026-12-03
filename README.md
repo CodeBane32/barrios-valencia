@@ -4,7 +4,7 @@
 
 Juego en español para localizar barrios y municipios en un mapa mudo. La modalidad «Barrios» abarca 15 ciudades: A Coruña, Barcelona, Bilbao, Donostia / San Sebastián, Gijón, Las Palmas de Gran Canaria, Madrid, Málaga, Murcia, Oviedo, Pamplona, Sevilla, València, Valladolid y Zaragoza.
 
-En «Pueblos y municipios» se puede jugar con los 542 municipios de la Comunitat Valenciana o elegir una de sus tres provincias. También están disponibles los 88 municipios de Canarias, con selección por islas. [Recuentos y fuentes](DATA.md)
+En «Pueblos y municipios» se puede jugar con los 542 municipios de la Comunitat Valenciana o elegir una de sus tres provincias. También están disponibles los 238 municipios de la provincia de Cuenca y los 88 de Canarias, con selección por islas. [Recuentos y fuentes](DATA.md)
 
 Elige una o varias zonas antes de empezar. El mapa encuadra las divisiones elegidas y atenúa las restantes. «Nueva partida» conserva la selección y «Cambiar mapa o zonas» vuelve al selector.
 
@@ -56,5 +56,6 @@ Para añadir una ciudad, registra su identificador, nombre y fuentes en `src/cit
 - Diez ciudades adicionales. Carga de los 15 mapas, cuatro zonas equilibradas en cada nueva ciudad y rondas automatizadas con 893 preguntas únicas. Con ratón y toques emulados se verificaron aciertos, fallos, abandono, repaso y cambio de ciudad.
 - Canarias. Ronda completa de 88 municipios sin repeticiones, partida por islas, selección de Teguise desde La Graciosa con ratón y toque, repaso y cambio al mapa de Las Palmas de Gran Canaria.
 - Comunitat Valenciana. Ronda completa de 542 municipios sin repeticiones, recuentos de las tres provincias, cambio de modalidad, selección de València con ratón y toque emulado y repaso de errores.
+- Cuenca. Ronda completa de 238 municipios sin repeticiones, selección por zonas, acierto con ratón y toque emulado y repaso de errores.
 
 La prueba móvil se realizó con emulación. Quedan sin verificar los dispositivos físicos y otros navegadores.

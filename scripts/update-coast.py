@@ -1,4 +1,4 @@
-"""Prepare the sea layer and coastal overview bounds for the game."""
+"""Prepare the regional water layers and coastal overview bounds for the game."""
 
 import argparse
 import json
@@ -26,6 +26,7 @@ MARINE_DISTANCE = 2000
 SHORE_TOLERANCE = 120
 OVERTURE = "2026-11-18.0"
 REGIONAL_PADDING = {"canarias": (5, 9), "comunitat-valenciana": (3, 3)}
+INLAND_REGIONS = ("cuenca-provincia",)
 
 
 def load_city_features(city, layer):
@@ -72,14 +73,28 @@ def compact_regional_water(geometry, ocean):
     return set_precision(union_all(parts), 1e-7)
 
 
+def update_inland_water(city, db, territory):
+    water = fetch_water(db, territory.envelope, ocean=False)
+    inland = make_valid(water.intersection(territory))
+    (ROOT / city / "agua.geojson").write_text(
+        json.dumps(water_collection(compact_regional_water(inland, ocean=False)), separators=(",", ":")) + "\n",
+        encoding="utf-8",
+    )
+
+
 def update_city(city, db):
+    neighborhoods = [(f["properties"]["id"], shape(f["geometry"])) for f in load_city_features(city, "barrios")]
+    wgs84_territory = union_all([geometry for _, geometry in neighborhoods])
+    if city in INLAND_REGIONS:
+        update_inland_water(city, db, wgs84_territory)
+        print(f"{city}: capa de agua interior actualizada", flush=True)
+        return
+
     to_meters = Transformer.from_crs(4326, COASTAL_CRS[city], always_xy=True).transform
     to_wgs84 = Transformer.from_crs(COASTAL_CRS[city], 4326, always_xy=True).transform
-    neighborhoods = [(f["properties"]["id"], shape(f["geometry"])) for f in load_city_features(city, "barrios")]
     projected = [(ident, make_valid(transform(geometry, to_meters, interleaved=False))) for ident, geometry in neighborhoods]
     territory = union_all([geometry for _, geometry in projected])
     window = box(*territory.bounds)
-    wgs84_territory = union_all([geometry for _, geometry in neighborhoods])
     regional_padding = REGIONAL_PADDING.get(city)
     if regional_padding:
         longitude_padding, latitude_padding = regional_padding
@@ -110,19 +125,14 @@ def update_city(city, db):
     if not result["boundsByNeighborhood"]:
         raise ValueError(f"No se encontraron barrios costeros en {city}.")
     if regional_padding:
-        water = fetch_water(db, wgs84_territory.envelope, ocean=False)
-        inland = make_valid(water.intersection(wgs84_territory))
-        (ROOT / city / "agua.geojson").write_text(
-            json.dumps(water_collection(compact_regional_water(inland, ocean=False)), separators=(",", ":")) + "\n",
-            encoding="utf-8",
-        )
+        update_inland_water(city, db, wgs84_territory)
     (ROOT / city / "costa.json").write_text(json.dumps(result, separators=(",", ":")) + "\n", encoding="utf-8")
     print(f"{city}: {len(result['boundsByNeighborhood'])} barrios con margen de mar", flush=True)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("cities", nargs="+", choices=COASTAL_CRS)
+    parser.add_argument("cities", nargs="+", choices=(*COASTAL_CRS, *INLAND_REGIONS))
     parser.add_argument("--duckdb-extensions", type=Path)
     args = parser.parse_args()
     options = {"extension_directory": args.duckdb_extensions.resolve().as_posix()} if args.duckdb_extensions else {}
