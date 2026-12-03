@@ -31,13 +31,16 @@ export const valencianProvinces: readonly CityDefinition[] = [
   attribution,
 }));
 
-export const cuencaProvince = {
-  id: 'cuenca-provincia',
-  name: 'Cuenca',
-  municipalities: { scope: 'province', provinceCode: '16' },
+export const inlandProvinces: readonly CityDefinition[] = [
+  { id: 'ciudad-real-provincia', name: 'Ciudad Real', provinceCode: '13' },
+  { id: 'cuenca-provincia', name: 'Cuenca', provinceCode: '16' },
+].map(({ id, name, provinceCode }) => ({
+  id,
+  name,
+  municipalities: { scope: 'province', provinceCode },
   units: provinceUnits,
   attribution: [
     { label: 'Obra derivada de Unidades Administrativas del IGN · CC BY 4.0 · ign.es', href: 'https://api-features.ign.es/collections/administrativeunit' },
     waterSource,
   ],
-} satisfies CityDefinition;
+}));

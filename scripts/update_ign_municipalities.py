@@ -26,6 +26,7 @@ ISLANDS = {
 }
 MAPS = {
     "canarias": (4083, ("35", "38"), ISLANDS),
+    "ciudad-real-provincia": (25830, ("13",), {"ES422": (None, 102)}),
     "cuenca-provincia": (25830, ("16",), {"ES423": (None, 238)}),
 }
 

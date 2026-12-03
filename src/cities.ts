@@ -1,5 +1,5 @@
 import { additionalCities, waterSource } from './additional-cities';
-import { cuencaProvince, valencianCommunity, valencianProvinces } from './municipality-maps';
+import { inlandProvinces, valencianCommunity, valencianProvinces } from './municipality-maps';
 import type { CityData, CityDefinition, CoastData, NeighborhoodCollection, WaterCollection } from './types';
 
 export const cities: readonly CityDefinition[] = [
@@ -60,7 +60,7 @@ export const cities: readonly CityDefinition[] = [
   ...additionalCities,
   valencianCommunity,
   ...valencianProvinces,
-  cuencaProvince,
+  ...inlandProvinces,
 ];
 
 export const citiesByName = [...cities].sort((a, b) => a.name.localeCompare(b.name, 'es'));
