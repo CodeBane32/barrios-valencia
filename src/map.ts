@@ -21,6 +21,8 @@ import "leaflet/dist/leaflet.css";
 import "./map.css";
 import type { CityData } from "./types";
 
+export const QUESTION_OVERVIEW_SCALE = 1.224;
+
 export interface NeighborhoodMap {
   setNeighborhoods(ids: ReadonlySet<string>): void;
   setSelectionEnabled(enabled: boolean): void;
@@ -377,7 +379,7 @@ export function createNeighborhoodMap(
     button.className = "leaflet-control map-reset";
     button.title = "Restablecer encuadre";
     button.setAttribute("aria-label", button.title);
-    button.addEventListener("click", () => resetView());
+    button.addEventListener("click", () => resetView(false, QUESTION_OVERVIEW_SCALE));
     DomEvent.disableClickPropagation(button);
     return button;
   };

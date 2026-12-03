@@ -1,10 +1,8 @@
 import { citiesByName, cityTitle, defaultCityId, defaultMunicipalityMapId } from './cities';
-import { createNeighborhoodMap } from './map';
+import { createNeighborhoodMap, QUESTION_OVERVIEW_SCALE } from './map';
 import type { CityData } from './types';
 import { groupNeighborhoods } from './zones';
 import './game.css';
-
-const QUESTION_OVERVIEW_SCALE = 1.224;
 
 interface Neighborhood {
   id: string;
