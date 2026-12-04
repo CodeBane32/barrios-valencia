@@ -187,8 +187,8 @@ export function createNeighborhoodMap(
       : waterStyle,
   }).addTo(map);
 
-  if (streets) {
-    const streetPane = map.createPane("streets");
+  const streetPane = streets && map.createPane("streets");
+  if (streets && streetPane) {
     streetPane.style.zIndex = "407";
     streetPane.style.opacity = "0.8";
     streetPane.style.pointerEvents = "none";
@@ -399,7 +399,7 @@ export function createNeighborhoodMap(
   resetControl.onAdd = () => {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "leaflet-control map-reset";
+    button.className = "leaflet-control map-button map-reset";
     button.title = "Restablecer encuadre";
     button.setAttribute("aria-label", button.title);
     button.addEventListener("click", () => resetView(false, QUESTION_OVERVIEW_SCALE));
@@ -407,6 +407,27 @@ export function createNeighborhoodMap(
     return button;
   };
   resetControl.addTo(map);
+
+  if (streetPane) {
+    const streetsControl = new Control({ position: "topright" });
+    streetsControl.onAdd = () => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "leaflet-control map-button map-streets";
+      button.textContent = "Calles";
+      button.title = "Ocultar calles";
+      button.setAttribute("aria-pressed", "true");
+      button.addEventListener("click", () => {
+        const showStreets = streetPane.hidden;
+        streetPane.hidden = !showStreets;
+        button.title = showStreets ? "Ocultar calles" : "Mostrar calles";
+        button.setAttribute("aria-pressed", String(showStreets));
+      });
+      DomEvent.disableClickPropagation(button);
+      return button;
+    };
+    streetsControl.addTo(map);
+  }
 
   resetView();
   const resizeObserver = new ResizeObserver(() => {

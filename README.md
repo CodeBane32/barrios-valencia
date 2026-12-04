@@ -4,7 +4,7 @@
 
 Juego en español para localizar barrios y municipios en un mapa mudo. La modalidad «Barrios» abarca 15 ciudades: A Coruña, Barcelona, Bilbao, Donostia / San Sebastián, Gijón, Las Palmas de Gran Canaria, Madrid, Málaga, Murcia, Oviedo, Pamplona, Sevilla, València, Valladolid y Zaragoza.
 
-En «Barrios», las calles aparecen como líneas semitransparentes sin nombres. Las fronteras se dibujan por encima para que sigan viéndose al acercar el mapa.
+En «Barrios», las calles aparecen como líneas semitransparentes sin nombres. Las fronteras se dibujan por encima y el botón «Calles», junto al zoom, permite mostrar u ocultar esa capa durante la partida.
 
 En «Pueblos y municipios» se puede jugar con los 542 municipios de la Comunitat Valenciana o elegir una de sus tres provincias. También están disponibles Ciudad Real (102 municipios), Cuenca (238) y Canarias (88, con selección por islas). [Recuentos y fuentes](DATA.md)
 
