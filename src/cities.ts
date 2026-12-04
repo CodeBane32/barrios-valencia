@@ -1,6 +1,6 @@
-import { additionalCities, waterSource } from './additional-cities';
+import { additionalCities, overtureSource } from './additional-cities';
 import { inlandProvinces, valencianCommunity, valencianProvinces } from './municipality-maps';
-import type { CityData, CityDefinition, CoastData, NeighborhoodCollection, WaterCollection } from './types';
+import type { CityData, CityDefinition, CoastData, NeighborhoodCollection, StreetCollection, WaterCollection } from './types';
 
 export const cities: readonly CityDefinition[] = [
   {
@@ -17,7 +17,7 @@ export const cities: readonly CityDefinition[] = [
       { label: 'Barrios de València · CC BY 4.0', href: 'https://opendata.vlci.valencia.es/dataset/barris-barrios' },
       { label: 'Espacios Verdes · CC BY 4.0', href: 'https://opendata.vlci.valencia.es/es/dataset/espais-verds-espacios-verdes' },
       { label: 'Confederación Hidrográfica del Júcar', href: 'https://www.chj.es/es-es/Organismo/Paginas/avisolegal.aspx' },
-      waterSource,
+      overtureSource,
     ],
   },
   {
@@ -26,6 +26,7 @@ export const cities: readonly CityDefinition[] = [
     attribution: [
       { label: 'Ayuntamiento de Madrid · Barrios', href: 'https://geoportal.madrid.es/IDEAM_WBGEOPORTAL/dataset.iam?id=422fa235-762b-11e9-861d-ecb1d753f6e8' },
       { label: 'Ayuntamiento de Madrid · Masas de agua', href: 'https://geoportal.madrid.es/IDEAM_WBGEOPORTAL/dataset.iam?id=GRANDES_AREAS_INFRAESTRUCTURAS' },
+      overtureSource,
     ],
   },
   {
@@ -35,6 +36,7 @@ export const cities: readonly CityDefinition[] = [
     attribution: [
       { label: 'Ajuntament de Barcelona · CC BY 4.0', href: 'https://datos.gob.es/es/catalogo/l01080193-unidades-administrativas-de-la-ciudad-de-barcelona' },
       { label: 'ICGC · Hidrografía · CC BY 4.0', href: 'https://www.icgc.cat/es/Geoinformacion-y-mapas/Datos-y-productos/Geoinformacion-cartografica/Referencial-Topografico-Territorial' },
+      overtureSource,
     ],
   },
   {
@@ -42,6 +44,7 @@ export const cities: readonly CityDefinition[] = [
     name: 'Sevilla',
     attribution: [
       { label: 'Gerencia de Urbanismo y Medio Ambiente de Sevilla', href: 'https://www.urbanismosevilla.org/areas/sostenibilidad-innovacion/ide/geoportal-2' },
+      overtureSource,
     ],
   },
   {
@@ -55,6 +58,7 @@ export const cities: readonly CityDefinition[] = [
     attribution: [
       { label: 'Ayuntamiento de Zaragoza · Juntas Municipales y Vecinales', href: 'https://www.zaragoza.es/web/espacio-de-datos/servicio/catalogo/3964' },
       { label: 'Ayuntamiento de Zaragoza · Hidrografía', href: 'https://www.zaragoza.es/web/espacio-de-datos/servicio/catalogo/6314' },
+      overtureSource,
     ],
   },
   ...additionalCities,
@@ -91,10 +95,11 @@ export async function loadCity(city: CityDefinition, signal: AbortSignal): Promi
     return collection;
   }
 
-  const [collection, water, coast] = await Promise.all([
+  const [collection, water, coast, streets] = await Promise.all([
     loadCollection<NeighborhoodCollection>('barrios'),
     loadCollection<WaterCollection>('agua'),
     city.coastal ? loadLocal('costa.json').then((response): Promise<CoastData> => response.json()) : undefined,
+    city.municipalities ? undefined : loadCollection<StreetCollection>('calles'),
   ]);
   const neighborhoods = province ? {
     ...collection,
@@ -102,5 +107,5 @@ export async function loadCity(city: CityDefinition, signal: AbortSignal): Promi
   } : collection;
   if (!neighborhoods.features.length) throw new Error(`El mapa de ${city.name} está vacío.`);
 
-  return { city, neighborhoods, water, coast };
+  return { city, neighborhoods, water, coast, streets };
 }

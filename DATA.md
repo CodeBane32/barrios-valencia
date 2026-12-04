@@ -132,6 +132,18 @@ python -m pip install "shapely>=2.1" pyproj duckdb
 python scripts/update-coast.py valencia barcelona coruna donostia gijon las-palmas malaga
 ```
 
+## Calles de las ciudades
+
+Cada mapa de barrios carga su archivo local `calles.geojson`. La capa utiliza los tramos viarios de OpenStreetMap publicados en `transportation/segment` de Overture Maps, edición `2026-11-18.0`, bajo **ODbL 1.0**. El proceso recorta los tramos al contorno jugable, simplifica su geometría y los agrupa en vías principales y calles locales. El archivo conserva la geometría y el grupo visual. [Fuente y atribución de Overture](https://docs.overturemaps.org/attribution/#transportation) · [OpenStreetMap y licencia ODbL](https://www.openstreetmap.org/copyright)
+
+Para actualizar la capa de una ciudad o de todas, indica sus identificadores con Python y `curl` disponibles:
+
+```sh
+python -m pip install "shapely>=2.1" "duckdb>=1.6"
+python scripts/update-streets.py valencia madrid barcelona sevilla zaragoza malaga murcia las-palmas bilbao valladolid gijon oviedo coruna pamplona donostia
+pnpm build
+```
+
 ## Canarias
 
 El mapa incluye los 88 municipios del archipiélago. Los recintos, los códigos municipales y los nombres proceden de la colección de unidades administrativas del Instituto Geográfico Nacional. Los códigos de isla `codnut3` determinan los grupos de juego. Teguise conserva como una sola entidad sus partes en Lanzarote, La Graciosa y los islotes anexos. [Unidades administrativas del IGN](https://api-features.ign.es/collections/administrativeunit) · [La Graciosa y Teguise](https://www.miteco.gob.es/ca/parques-nacionales-oapn/centros-fincas/graciosa/ficha-tecnica.html)

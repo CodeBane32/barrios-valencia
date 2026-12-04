@@ -4,6 +4,7 @@ import {
   DomEvent,
   PolyUtil,
   Polygon,
+  canvas,
   control,
   geoJSON,
   latLng,
@@ -95,7 +96,7 @@ const waterStyle: PolylineOptions = {
 
 export function createNeighborhoodMap(
   container: HTMLElement,
-  { city, neighborhoods: data, water, coast }: CityData,
+  { city, neighborhoods: data, water, streets, coast }: CityData,
   onSelect: (id: string) => void,
 ): NeighborhoodMap {
   container.classList.add("neighborhood-map", "neighborhood-map--selecting");
@@ -185,6 +186,28 @@ export function createNeighborhoodMap(
       ? { ...waterStyle, stroke: false, smoothFactor: 0 }
       : waterStyle,
   }).addTo(map);
+
+  if (streets) {
+    const streetPane = map.createPane("streets");
+    streetPane.style.zIndex = "407";
+    streetPane.style.opacity = "0.8";
+    streetPane.style.pointerEvents = "none";
+    streetPane.setAttribute("aria-hidden", "true");
+    const streetOptions: PolylineOptions = {
+      pane: "streets",
+      renderer: canvas({ pane: "streets" }),
+      interactive: false,
+    };
+    geoJSON(streets, {
+      ...streetOptions,
+      style: (feature) => ({
+        color: "#5c5348",
+        weight: feature?.properties.major ? 1.15 : 0.75,
+        opacity: feature?.properties.major ? 0.42 : 0.26,
+        smoothFactor: 0.65,
+      }),
+    }).addTo(map);
+  }
 
   const outlinePane = map.createPane("neighborhood-outlines");
   outlinePane.style.zIndex = "410";

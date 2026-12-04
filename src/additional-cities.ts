@@ -1,6 +1,6 @@
 import type { CityDefinition } from './types';
 
-export const waterSource = {
+export const overtureSource = {
   label: '© OpenStreetMap contributors, Overture Maps Foundation · ODbL',
   href: 'https://www.openstreetmap.org/copyright',
 };
@@ -32,7 +32,7 @@ export const additionalCities = [
     ],
     attribution: [
       { label: 'Obra derivada de Unidades Administrativas del IGN · CC BY 4.0', href: 'https://api-features.ign.es/collections/administrativeunit' },
-      waterSource,
+      overtureSource,
     ],
   },
   {
@@ -41,7 +41,7 @@ export const additionalCities = [
     coastal: true,
     attribution: [
       { label: 'Ayuntamiento de Málaga · CC BY 4.0', href: 'https://datosabiertos.malaga.eu/dataset/c69dbf90-a9df-462f-805b-ec8d173b562e' },
-      waterSource,
+      overtureSource,
     ],
   },
   {
@@ -54,7 +54,7 @@ export const additionalCities = [
     },
     attribution: [
       { label: 'Ayuntamiento de Murcia · Barrios y pedanías', href: 'https://sitam.murcia.es/server/rest/services/pedanias_barrios_WFS_V2/MapServer/10' },
-      waterSource,
+      overtureSource,
     ],
   },
   {
@@ -63,7 +63,7 @@ export const additionalCities = [
     coastal: true,
     attribution: [
       { label: 'Ayuntamiento de Las Palmas de Gran Canaria', href: 'https://datosabiertos.laspalmasgc.es/resource/?ds=callejero-municipal&id=07d4301f-c211-4ea0-9021-a9c63ab0b8a5' },
-      waterSource,
+      overtureSource,
     ],
   },
   {
@@ -71,7 +71,7 @@ export const additionalCities = [
     name: 'Bilbao',
     attribution: [
       { label: 'Eustat y Gobierno Vasco · Barrios estadísticos', href: 'https://datos.gob.es/es/catalogo/a16003011-limites-estadisticos-de-la-comunidad-autonoma-del-pais-vasco' },
-      waterSource,
+      overtureSource,
     ],
   },
   {
@@ -79,7 +79,7 @@ export const additionalCities = [
     name: 'Valladolid',
     attribution: [
       { label: 'Ayuntamiento de Valladolid · Barrios', href: 'https://gisava.valladolid.es/server/rest/services/Barrios_y_Subzonas_de_Valladolid/MapServer/0' },
-      waterSource,
+      overtureSource,
     ],
   },
   {
@@ -91,7 +91,7 @@ export const additionalCities = [
       plural: 'barrios',
       description: 'Elige las zonas de juego entre los 27 barrios urbanos del mapa de SADEI.',
     },
-    attribution: [asturiasSource, waterSource],
+    attribution: [asturiasSource, overtureSource],
   },
   {
     id: 'oviedo',
@@ -101,7 +101,7 @@ export const additionalCities = [
       plural: 'barrios',
       description: 'Elige las zonas de juego entre los 29 barrios urbanos del mapa de SADEI.',
     },
-    attribution: [asturiasSource, waterSource],
+    attribution: [asturiasSource, overtureSource],
   },
   {
     id: 'coruna',
@@ -114,7 +114,7 @@ export const additionalCities = [
     },
     attribution: [
       { label: 'Concello da Coruña · Barrios y sectores', href: 'https://ide.coruna.gal/server/rest/services/Publica/CB_DIVISIONES_ADMINISTRATIVAS/MapServer/3' },
-      waterSource,
+      overtureSource,
     ],
   },
   {
@@ -122,7 +122,7 @@ export const additionalCities = [
     name: 'Pamplona',
     attribution: [
       { label: 'Ayuntamiento de Pamplona / Iruñeko Udala', href: 'https://datosabiertos.navarra.es/dataset/spapamplona_urba_pol_barrios' },
-      waterSource,
+      overtureSource,
     ],
   },
   {
@@ -131,7 +131,7 @@ export const additionalCities = [
     coastal: true,
     attribution: [
       { label: 'Donostiako Udala / Ayuntamiento de San Sebastián', href: 'https://www.donostia.eus/datosabiertos/catalogo/mapa_auzoak' },
-      waterSource,
+      overtureSource,
     ],
   },
 ] satisfies readonly CityDefinition[];

@@ -1,4 +1,4 @@
-import type { FeatureCollection, MultiPolygon, Polygon } from 'geojson';
+import type { FeatureCollection, MultiLineString, MultiPolygon, Polygon } from 'geojson';
 
 export type NeighborhoodCollection = FeatureCollection<
   Polygon | MultiPolygon,
@@ -6,6 +6,7 @@ export type NeighborhoodCollection = FeatureCollection<
 >;
 
 export type WaterCollection = FeatureCollection<Polygon | MultiPolygon, { stroke?: boolean }>;
+export type StreetCollection = FeatureCollection<MultiLineString, { major: boolean }>;
 
 export interface CoastData {
   boundsByNeighborhood: Record<string, [west: number, south: number, east: number, north: number]>;
@@ -49,5 +50,6 @@ export interface CityData {
   city: CityDefinition;
   neighborhoods: NeighborhoodCollection;
   water: WaterCollection;
+  streets?: StreetCollection;
   coast?: CoastData;
 }

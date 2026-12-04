@@ -4,6 +4,8 @@
 
 Juego en español para localizar barrios y municipios en un mapa mudo. La modalidad «Barrios» abarca 15 ciudades: A Coruña, Barcelona, Bilbao, Donostia / San Sebastián, Gijón, Las Palmas de Gran Canaria, Madrid, Málaga, Murcia, Oviedo, Pamplona, Sevilla, València, Valladolid y Zaragoza.
 
+En «Barrios», las calles aparecen como líneas semitransparentes sin nombres. Las fronteras se dibujan por encima para que sigan viéndose al acercar el mapa.
+
 En «Pueblos y municipios» se puede jugar con los 542 municipios de la Comunitat Valenciana o elegir una de sus tres provincias. También están disponibles Ciudad Real (102 municipios), Cuenca (238) y Canarias (88, con selección por islas). [Recuentos y fuentes](DATA.md)
 
 Elige una o varias zonas antes de empezar. El mapa encuadra las divisiones elegidas y atenúa las restantes. «Nueva partida» conserva la selección y «Cambiar mapa o zonas» vuelve al selector.
@@ -44,7 +46,7 @@ La rama `codigo` registra los cambios del código fuente, los datos y la documen
 
 ## Datos y nuevas ciudades
 
-Para añadir una ciudad, registra su identificador, nombre y fuentes en `src/cities.ts`. Crea `public/data/<identificador>/barrios.geojson` y `agua.geojson` con coordenadas WGS 84. Los barrios necesitan un `id` único, un `nombre` y una geometría poligonal. Las superficies de agua también son polígonos. El juego calcula automáticamente cuatro zonas con tamaños que difieren como máximo en un barrio. Puedes configurar las etiquetas de las divisiones administrativas, un encuadre específico o cortes geográficos como en València. [Fuentes y actualización](DATA.md)
+Para añadir una ciudad, registra su identificador, nombre y fuentes en `src/cities.ts`. Crea `public/data/<identificador>/barrios.geojson`, `agua.geojson` y `calles.geojson` con coordenadas WGS 84. Los barrios necesitan un `id` único, un `nombre` y una geometría poligonal. Las superficies de agua también son polígonos. Usa `scripts/update-streets.py` para generar las calles a partir del contorno jugable. El juego calcula automáticamente cuatro zonas con tamaños que difieren como máximo en un barrio. Puedes configurar las etiquetas de las divisiones administrativas, un encuadre específico o cortes geográficos como en València. [Fuentes y actualización](DATA.md)
 
 ## Comprobaciones
 
@@ -58,5 +60,6 @@ Para añadir una ciudad, registra su identificador, nombre y fuentes en `src/cit
 - Comunitat Valenciana. Ronda completa de 542 municipios sin repeticiones, recuentos de las tres provincias, cambio de modalidad, selección de València con ratón y toque emulado y repaso de errores.
 - Cuenca. Ronda completa de 238 municipios sin repeticiones, selección por zonas, acierto con ratón y toque emulado y repaso de errores.
 - Ciudad Real. Ronda completa de 102 municipios sin repeticiones, selección por zonas, acierto con ratón y toque emulado y repaso de errores.
+- Calles. Carga de las capas en las 15 ciudades y selección de un barrio al pulsar sobre una calle en València con ratón y toque emulado.
 
 La prueba móvil se realizó con emulación. Quedan sin verificar los dispositivos físicos y otros navegadores.
