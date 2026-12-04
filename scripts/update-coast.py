@@ -26,7 +26,7 @@ MARINE_DISTANCE = 2000
 SHORE_TOLERANCE = 120
 OVERTURE = "2026-11-18.0"
 REGIONAL_PADDING = {"canarias": (5, 9), "comunitat-valenciana": (3, 3)}
-INLAND_REGIONS = ("ciudad-real-provincia", "cuenca-provincia")
+INLAND_REGIONS = ("ciudad-real-provincia", "cuenca-provincia", "guadalajara-provincia")
 
 
 def load_city_features(city, layer):

@@ -143,7 +143,7 @@ Para actualizar la capa de una ciudad o de todas, indica sus identificadores con
 ```sh
 python -m pip install "shapely>=2.1" "duckdb>=1.6"
 python scripts/update-streets.py valencia madrid barcelona sevilla zaragoza malaga murcia las-palmas bilbao valladolid gijon oviedo coruna pamplona donostia
-python scripts/update-streets.py --municipalities comunitat-valenciana canarias cuenca-provincia ciudad-real-provincia
+python scripts/update-streets.py --municipalities comunitat-valenciana canarias cuenca-provincia ciudad-real-provincia guadalajara-provincia
 pnpm build
 ```
 
@@ -179,18 +179,21 @@ pnpm build
 
 El actualizador de municipios admite `--source ruta/municipios.zip` para usar una descarga previa del servicio WFS del ICV.
 
-## Provincias de Ciudad Real y Cuenca
+## Provincias de Ciudad Real, Cuenca y Guadalajara
 
-El mapa de **Ciudad Real** incluye 102 municipios en cuatro zonas de 25 o 26. El de **Cuenca** incluye 238 municipios en cuatro zonas de 59 o 60. Los recintos, nombres y códigos INE proceden de la colección de unidades administrativas del IGN, filtrada por los códigos `ES422` (Ciudad Real) y `ES423` (Cuenca) y el nivel `Municipio`. Cada código del INE tiene una entidad, incluso cuando el término municipal tiene varias partes. [Unidades administrativas del IGN](https://api-features.ign.es/collections/administrativeunit) · [Recuento oficial del INE](https://www.ine.es/daco/daco42/codmun/cod_num_muni_provincia_ccaa.htm)
+El mapa de **Ciudad Real** incluye 102 municipios en cuatro zonas de 25 o 26. El de **Cuenca** incluye 238 en cuatro zonas de 59 o 60 y el de **Guadalajara** incluye 288 en cuatro zonas de 72. Los recintos, nombres y códigos INE proceden de la colección de unidades administrativas del IGN, filtrada por `ES422` (Ciudad Real), `ES423` (Cuenca) y `ES424` (Guadalajara), el nivel `Municipio` y el prefijo provincial. Cada código del INE tiene una entidad, incluso cuando el término municipal tiene varias partes. [Unidades administrativas del IGN](https://api-features.ign.es/collections/administrativeunit) · [Recuento oficial del INE](https://www.ine.es/daco/daco42/codmun/cod_num_muni_provincia_ccaa.htm)
+
+Los 288 nombres y códigos de Guadalajara coinciden con la relación de población municipal del INE de 2026. Aldovera figura en la consulta del IGN con el código `53047` y queda fuera de las preguntas por ser un territorio de jurisdicción compartida entre Illana y Albalate de Zorita. [Relación municipal del INE](https://www.ine.es/jaxiT3/Tabla.htm?L=0&t=2872) · [Registro de Entidades Locales](https://mpt.gob.es/dam/es/portal/politica-territorial/local/sistema_de_informacion_local_-SIL-/registro_eell/estudios/estudios_ccaa/parrafo/013/LASENTIDADESLOCALESENCASTILLA-LAMANCHA#page=52)
 
 Obra derivada de Unidades Administrativas del IGN, CC BY 4.0, ign.es. Los recintos se guardan en WGS 84 y se simplifican conjuntamente con una tolerancia de 8 m cuando la cobertura permite conservar los bordes compartidos. Las aguas interiores proceden de Overture Maps, edición `2026-11-18.0`, a partir de datos de © OpenStreetMap contributors bajo ODbL 1.0. [Licencia del IGN](https://www.ign.es/resources/licencia/Condiciones_licenciaUso_IGN.pdf) · [Atribución de Overture](https://docs.overturemaps.org/attribution/)
 
-Para actualizar ambos mapas con Python y `curl` disponibles:
+Para actualizar estos mapas con Python y `curl` disponibles:
 
 ```sh
 python -m pip install "shapely>=2.1" pyproj duckdb
 python scripts/update_ign_municipalities.py ciudad-real-provincia
 python scripts/update_ign_municipalities.py cuenca-provincia
-python scripts/update-coast.py ciudad-real-provincia cuenca-provincia
+python scripts/update_ign_municipalities.py guadalajara-provincia
+python scripts/update-coast.py ciudad-real-provincia cuenca-provincia guadalajara-provincia
 pnpm build
 ```

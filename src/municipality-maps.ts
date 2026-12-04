@@ -34,6 +34,7 @@ export const valencianProvinces: readonly CityDefinition[] = [
 export const inlandProvinces: readonly CityDefinition[] = [
   { id: 'ciudad-real-provincia', name: 'Ciudad Real', provinceCode: '13' },
   { id: 'cuenca-provincia', name: 'Cuenca', provinceCode: '16' },
+  { id: 'guadalajara-provincia', name: 'Guadalajara', provinceCode: '19' },
 ].map(({ id, name, provinceCode }) => ({
   id,
   name,

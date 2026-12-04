@@ -28,6 +28,7 @@ MAPS = {
     "canarias": (4083, ("35", "38"), ISLANDS),
     "ciudad-real-provincia": (25830, ("13",), {"ES422": (None, 102)}),
     "cuenca-provincia": (25830, ("16",), {"ES423": (None, 238)}),
+    "guadalajara-provincia": (25830, ("19",), {"ES424": (None, 288)}),
 }
 
 
@@ -37,12 +38,12 @@ def load_source(path, regions):
 
     def download(region):
         _, count = regions[region]
-        query = urlencode({"codnut3": region, "nationallevelname": "Municipio", "limit": count, "f": "json"})
+        query = urlencode({"codnut3": region, "nationallevelname": "Municipio", "limit": max(count, 1000), "f": "json"})
         result = json.loads(check_output([
             "curl", "--fail", "--silent", "--show-error", "--location", "--compressed", "--max-time", "180", f"{SOURCE}?{query}",
         ]))
-        if result.get("numberMatched") != count:
-            raise ValueError(f"Comprueba el recuento de municipios de {region}.")
+        if result.get("numberMatched") != len(result["features"]):
+            raise ValueError(f"La descarga de recintos de {region} está incompleta.")
         return result["features"]
 
     with ThreadPoolExecutor(max_workers=len(regions)) as workers:
@@ -65,9 +66,16 @@ def polygons(geometry):
 
 
 def build(collection, crs, province_codes, regions):
-    features = collection["features"]
+    raw_features = collection["features"]
+    if collection.get("numberMatched", len(raw_features)) != len(raw_features):
+        raise ValueError("La descarga de recintos del IGN está incompleta.")
+    # El IGN también devuelve territorios de jurisdicción compartida con códigos distintos de la provincia.
+    features = [
+        feature for feature in raw_features
+        if feature["properties"]["nationalcode"][-5:].startswith(province_codes)
+    ]
     expected = sum(count for _, count in regions.values())
-    if collection.get("numberMatched", expected) != expected or len(features) != expected:
+    if len(features) != expected:
         raise ValueError(f"Se esperaban {expected} municipios en la descarga.")
     to_meters = Transformer.from_crs(4326, crs, always_xy=True).transform
     to_wgs84 = Transformer.from_crs(crs, 4326, always_xy=True).transform
@@ -82,7 +90,7 @@ def build(collection, crs, province_codes, regions):
         island, _ = regions[source["codnut3"]]
         geometry = transform(force_2d(shape(feature["geometry"])), to_meters, interleaved=False)
         geometry = set_precision(union_all(list(polygons(make_valid(geometry)))), 0.01)
-        if geometry.is_empty or not name or not code.isdigit() or len(code) != 5 or not code.startswith(province_codes):
+        if geometry.is_empty or not name or not code.isdigit() or len(code) != 5:
             raise ValueError(f"Registro municipal inválido: {code} {name}.")
         properties = {"id": code, "nombre": name}
         if island:
