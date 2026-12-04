@@ -4,6 +4,7 @@ import type { CityDefinition } from './types';
 import './startup.css';
 
 function start(root: HTMLElement): void {
+  const options = { confirmAnswers: false };
   let activeRequest: AbortController | undefined;
   let disposeGame: (() => void) | undefined;
 
@@ -37,7 +38,7 @@ function start(root: HTMLElement): void {
       if (request.signal.aborted) return;
 
       document.title = cityTitle(city);
-      disposeGame = mountGame(root, data, selectCity);
+      disposeGame = mountGame(root, data, options, selectCity);
       if (focusPicker) root.querySelector<HTMLSelectElement>('select[name="city"]')?.focus({ preventScroll: true });
     } catch (error) {
       if (request.signal.aborted) return;

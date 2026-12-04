@@ -306,6 +306,12 @@ body {
   font-weight: 500;
 }
 
+.confirm-option {
+  min-height: 2.75rem;
+  padding-inline: 0.6rem;
+  font-size: 0.88rem;
+}
+
 .intro-actions {
   display: grid;
   gap: 0.45rem;
@@ -460,6 +466,38 @@ body {
   background: #fff0ec;
   border-inline-start-color: #c85248;
   color: #6d302a;
+}
+
+.round-confirmation {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  align-self: start;
+  padding: 0.35rem;
+  border: 1px solid #c8b7d7;
+  border-radius: 0.5rem;
+  background: #f1ecf5;
+}
+
+.confirmation-selection {
+  flex: 1;
+  min-width: 0;
+  max-block-size: 3lh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  margin: 0;
+  padding-inline-start: 0.25rem;
+  color: #573b70;
+  font-size: 0.84rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.round-confirmation .game-button {
+  min-height: 2.75rem;
+  padding: 0.35rem 0.55rem;
+  font-size: 0.78rem;
 }
 
 .results-view {
@@ -630,6 +668,10 @@ body {
     padding: 0.45rem 0.55rem;
   }
 
+  .round-confirmation {
+    grid-area: 4 / 1;
+  }
+
   .map-header,
   .map-footer {
     padding-inline: 0.8rem;
@@ -776,6 +818,11 @@ body {
   padding-block: 0.25rem;
 }
 
+.neighborhood-game[data-fullscreen] .round-confirmation {
+  grid-area: 1 / 3;
+  align-self: center;
+}
+
 .neighborhood-game[data-fullscreen] .finish-button {
   position: static;
   grid-area: 1 / 4;
@@ -813,6 +860,13 @@ body {
     align-self: stretch;
     block-size: auto;
     font-size: 0.9rem;
+  }
+
+  .neighborhood-game[data-fullscreen] .round-confirmation {
+    position: fixed;
+    inset-inline: 0.75rem;
+    inset-block-end: max(5.85rem, calc(env(safe-area-inset-bottom) + 4.5rem));
+    z-index: 2;
   }
 
   .neighborhood-game[data-fullscreen] .intro-view {

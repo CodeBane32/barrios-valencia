@@ -23,6 +23,10 @@ interface Round {
   stoppedAt: number | null;
 }
 
+interface GameOptions {
+  confirmAnswers: boolean;
+}
+
 function shuffle<T>(items: T[]): T[] {
   const result = [...items];
   for (let i = result.length - 1; i > 0; i -= 1) {
@@ -39,7 +43,7 @@ function formatTime(milliseconds: number): string {
   return `${minutesText}:${secondsText}`;
 }
 
-export function mountGame(root: HTMLElement, cityData: CityData, onCityChange: (id: string) => void): () => void {
+export function mountGame(root: HTMLElement, cityData: CityData, options: GameOptions, onCityChange: (id: string) => void): () => void {
   const { city, neighborhoods: data } = cityData;
   const singular = city.units?.singular ?? 'barrio';
   const plural = city.units?.plural ?? 'barrios';
@@ -91,6 +95,10 @@ export function mountGame(root: HTMLElement, cityData: CityData, onCityChange: (
                   `).join('')}
                 </div>
               </fieldset>
+              <label class="zone-option confirm-option">
+                <input type="checkbox" name="confirm-answer"${options.confirmAnswers ? ' checked' : ''}>
+                Confirmar antes de responder
+              </label>
             </div>
             <div class="intro-actions">
               <p class="zone-summary" role="status"></p>
@@ -109,6 +117,11 @@ export function mountGame(root: HTMLElement, cityData: CityData, onCityChange: (
               <h2 data-role="question" tabindex="-1" aria-live="polite" aria-atomic="true"></h2>
             </div>
             <div class="round-status" role="status" aria-atomic="true"></div>
+            <div class="round-confirmation" role="group" aria-label="Selección pendiente" hidden>
+              <p class="confirmation-selection" role="status" aria-atomic="true"></p>
+              <button class="game-button secondary-button" data-action="cancel-answer" type="button">Cancelar</button>
+              <button class="game-button" data-action="confirm-answer" type="button">Confirmar</button>
+            </div>
             <button class="game-button secondary-button finish-button" data-action="finish" type="button">Terminar partida</button>
           </section>
 
@@ -171,6 +184,8 @@ export function mountGame(root: HTMLElement, cityData: CityData, onCityChange: (
   const clock = element('[data-role="clock"]');
   const question = element('[data-role="question"]');
   const feedback = element('.round-status');
+  const confirmation = element('.round-confirmation');
+  const confirmationSelection = element('.confirmation-selection');
   const resultsHeading = element('.results-view h2');
   const correctCount = element('[data-role="correct"]');
   const incorrectCount = element('[data-role="incorrect"]');
@@ -186,21 +201,24 @@ export function mountGame(root: HTMLElement, cityData: CityData, onCityChange: (
   const zoneOptions = Array.from(root.querySelectorAll<HTMLInputElement>('input[name="zone"]'));
   const cityPicker = element<HTMLSelectElement>('select[name="city"]');
   const modePicker = element<HTMLSelectElement>('select[name="mode"]');
+  const confirmOption = element<HTMLInputElement>('input[name="confirm-answer"]');
 
   element('[data-role="map-count"]').textContent = `${neighborhoods.length} ${plural}`;
 
   let round: Round | null = null;
   let awaitingAnswer = false;
+  let pendingAnswer: Neighborhood | undefined;
   let clockInterval: number | undefined;
   let feedbackTimeout: number | undefined;
   let resetViewTimeout: number | undefined;
   let selectedNeighborhoods = neighborhoods;
 
-  const map = createNeighborhoodMap(element('.game-map'), cityData, submitAnswer);
+  const map = createNeighborhoodMap(element('.game-map'), cityData, selectAnswer);
   map.setSelectionEnabled(false);
   cityPicker.addEventListener('change', () => onCityChange(cityPicker.value));
   modePicker.addEventListener('change', () =>
     onCityChange(modePicker.value === 'municipios' ? defaultMunicipalityMapId : defaultCityId));
+  confirmOption.addEventListener('change', () => { options.confirmAnswers = confirmOption.checked; });
 
   function updateZoneSelection(): void {
     const checkedZones = new Set(zoneOptions.filter((option) => option.checked).map((option) => option.value));
@@ -277,9 +295,17 @@ export function mountGame(root: HTMLElement, cityData: CityData, onCityChange: (
     map.setHighlights({
       correctId,
       incorrectId,
+      pendingId: pendingAnswer?.id,
       correctIds: activeRound.correctIds,
       revealedIds: new Set(activeRound.mistakes.map(({ expected }) => expected.id)),
     });
+  }
+
+  function setPendingAnswer(selected?: Neighborhood): void {
+    pendingAnswer = selected;
+    confirmation.hidden = selected === undefined;
+    feedback.hidden = selected !== undefined;
+    confirmationSelection.textContent = selected?.nombre ?? '';
   }
 
   function showQuestion(activeRound: Round): void {
@@ -319,11 +345,22 @@ export function mountGame(root: HTMLElement, cityData: CityData, onCityChange: (
     question.focus();
   }
 
-  function submitAnswer(id: string): void {
+  function selectAnswer(id: string): void {
     const activeRound = round;
     const selected = neighborhoodsById.get(id);
     if (!activeRound || !awaitingAnswer || !selected) return;
 
+    if (options.confirmAnswers) {
+      if (pendingAnswer?.id === id) return;
+      setPendingAnswer(selected);
+      showMapFeedback(activeRound);
+    } else {
+      submitAnswer(activeRound, selected);
+    }
+  }
+
+  function submitAnswer(activeRound: Round, selected: Neighborhood): void {
+    setPendingAnswer();
     const expected = activeRound.questions[activeRound.answers];
     awaitingAnswer = false;
     activeRound.answers += 1;
@@ -356,6 +393,7 @@ export function mountGame(root: HTMLElement, cityData: CityData, onCityChange: (
     if (!round || roundView.hidden) return;
 
     awaitingAnswer = false;
+    setPendingAnswer();
     window.clearTimeout(feedbackTimeout);
     window.clearTimeout(resetViewTimeout);
     stopClock(round);
@@ -387,6 +425,15 @@ export function mountGame(root: HTMLElement, cityData: CityData, onCityChange: (
 
   startButton.addEventListener('click', () => startRound(selectedNeighborhoods));
   finishButton.addEventListener('click', finishRound);
+  element('[data-action="confirm-answer"]').addEventListener('click', () => {
+    if (round && awaitingAnswer && pendingAnswer) submitAnswer(round, pendingAnswer);
+  });
+  element('[data-action="cancel-answer"]').addEventListener('click', () => {
+    if (!round || !pendingAnswer) return;
+    setPendingAnswer();
+    showMapFeedback(round);
+    question.focus({ preventScroll: true });
+  });
   element('[data-action="restart"]').addEventListener('click', () => startRound(selectedNeighborhoods));
   element('[data-action="settings"]').addEventListener('click', () => {
     round = null;

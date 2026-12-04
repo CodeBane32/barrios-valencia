@@ -97,7 +97,7 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  body:not(.leaflet-dragging) .neighborhood-map--selecting .neighborhood-polygon:not(.neighborhood-inactive, .neighborhood-revealed, .neighborhood-solved):hover {
+  body:not(.leaflet-dragging) .neighborhood-map--selecting .neighborhood-polygon:not(.neighborhood-inactive, .neighborhood-revealed, .neighborhood-solved, .neighborhood-pending):hover {
     fill: #799c87;
   }
 

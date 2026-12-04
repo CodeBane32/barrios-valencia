@@ -38,6 +38,7 @@ export interface NeighborhoodMap {
 interface NeighborhoodHighlights {
   correctId?: string;
   incorrectId?: string;
+  pendingId?: string;
   correctIds?: ReadonlySet<string>;
   revealedIds?: ReadonlySet<string>;
 }
@@ -76,6 +77,13 @@ const incorrectStyle: PathOptions = {
   color: "#fff8f1",
   weight: 2,
   fillColor: "#c85248",
+};
+
+const pendingStyle: PathOptions = {
+  ...neighborhoodStyle,
+  color: "#573b70",
+  weight: 2.4,
+  fillColor: "#bca9ce",
 };
 
 const inactiveStyle: PathOptions = {
@@ -352,7 +360,7 @@ export function createNeighborhoodMap(
     fitView(defaultBounds(), animate);
   }
 
-  function setHighlights({ correctId, incorrectId, correctIds, revealedIds }: NeighborhoodHighlights = {}): void {
+  function setHighlights({ correctId, incorrectId, pendingId, correctIds, revealedIds }: NeighborhoodHighlights = {}): void {
     for (const [id, path] of paths) {
       const inactive = activeNeighborhoods !== undefined && !activeNeighborhoods.has(id);
       const solved = !inactive && correctIds?.has(id) === true;
@@ -362,6 +370,8 @@ export function createNeighborhoodMap(
         style = incorrectId === undefined ? correctStyle : answerRevealStyle;
       } else if (id === incorrectId) {
         style = incorrectStyle;
+      } else if (id === pendingId) {
+        style = pendingStyle;
       } else if (solved) {
         style = correctStyle;
       } else if (revealed) {
@@ -372,6 +382,7 @@ export function createNeighborhoodMap(
       element?.classList.toggle("neighborhood-inactive", inactive);
       element?.classList.toggle("neighborhood-revealed", revealed);
       element?.classList.toggle("neighborhood-solved", solved);
+      element?.classList.toggle("neighborhood-pending", id === pendingId);
       outlines.get(id)?.setStyle({ color: style.color, weight: style.weight });
     }
     const incorrect = incorrectId === undefined ? undefined : paths.get(incorrectId);
@@ -380,6 +391,7 @@ export function createNeighborhoodMap(
     correct?.bringToFront();
     if (incorrectId !== undefined) outlines.get(incorrectId)?.bringToFront();
     if (correctId !== undefined) outlines.get(correctId)?.bringToFront();
+    if (pendingId !== undefined) outlines.get(pendingId)?.bringToFront();
 
     correctionBounds = undefined;
     if (correct && incorrect) {
