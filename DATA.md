@@ -132,15 +132,18 @@ python -m pip install "shapely>=2.1" pyproj duckdb
 python scripts/update-coast.py valencia barcelona coruna donostia gijon las-palmas malaga
 ```
 
-## Calles de las ciudades
+## Calles de ciudades, provincias y comunidades
 
-Cada mapa de barrios carga su archivo local `calles.geojson`. La capa utiliza los tramos viarios de OpenStreetMap publicados en `transportation/segment` de Overture Maps, edición `2026-11-18.0`, bajo **ODbL 1.0**. El proceso recorta los tramos al contorno jugable, simplifica su geometría y los agrupa en vías principales y calles locales. El archivo conserva la geometría y el grupo visual. [Fuente y atribución de Overture](https://docs.overturemaps.org/attribution/#transportation) · [OpenStreetMap y licencia ODbL](https://www.openstreetmap.org/copyright)
+Cada mapa carga un archivo local `calles.geojson`. Las capas utilizan los tramos viarios de OpenStreetMap publicados en `transportation/segment` de Overture Maps, edición `2026-11-18.0`, bajo **ODbL 1.0**. El proceso recorta los tramos al contorno jugable, simplifica su geometría y los agrupa en vías principales y calles locales. Los archivos conservan la geometría y el grupo visual. [Fuente y atribución de Overture](https://docs.overturemaps.org/attribution/#transportation) · [OpenStreetMap y licencia ODbL](https://www.openstreetmap.org/copyright)
+
+En los mapas de municipios, `calles.geojson` contiene las vías de la vista general. `calles/indice.json` indica qué archivos de detalle hay para cada provincia en una cuadrícula Web Mercator de nivel 11. El juego pide solo las celdas que se ven en pantalla al alcanzar el nivel 12 de zoom. Los mapas de la Comunitat Valenciana y sus provincias comparten los archivos y cada mapa provincial carga su propio detalle.
 
 Para actualizar la capa de una ciudad o de todas, indica sus identificadores con Python y `curl` disponibles:
 
 ```sh
 python -m pip install "shapely>=2.1" "duckdb>=1.6"
 python scripts/update-streets.py valencia madrid barcelona sevilla zaragoza malaga murcia las-palmas bilbao valladolid gijon oviedo coruna pamplona donostia
+python scripts/update-streets.py --municipalities comunitat-valenciana canarias cuenca-provincia ciudad-real-provincia
 pnpm build
 ```
 

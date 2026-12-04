@@ -12,6 +12,7 @@ import {
   map as createMap,
   point,
   type FitBoundsOptions,
+  type GeoJSONOptions,
   type LatLng,
   type LatLngBounds,
   type PathOptions,
@@ -20,7 +21,8 @@ import {
 } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import "./map.css";
-import type { CityData } from "./types";
+import { attachStreetDetails } from "./street-details";
+import type { CityData, StreetProperties } from "./types";
 
 export const QUESTION_OVERVIEW_SCALE = 1.224;
 
@@ -96,7 +98,7 @@ const waterStyle: PolylineOptions = {
 
 export function createNeighborhoodMap(
   container: HTMLElement,
-  { city, neighborhoods: data, water, streets, coast }: CityData,
+  { city, neighborhoods: data, water, streets, streetDetails, coast }: CityData,
   onSelect: (id: string) => void,
 ): NeighborhoodMap {
   container.classList.add("neighborhood-map", "neighborhood-map--selecting");
@@ -187,27 +189,24 @@ export function createNeighborhoodMap(
       : waterStyle,
   }).addTo(map);
 
-  const streetPane = streets && map.createPane("streets");
-  if (streets && streetPane) {
-    streetPane.style.zIndex = "407";
-    streetPane.style.opacity = "0.8";
-    streetPane.style.pointerEvents = "none";
-    streetPane.setAttribute("aria-hidden", "true");
-    const streetOptions: PolylineOptions = {
-      pane: "streets",
-      renderer: canvas({ pane: "streets" }),
-      interactive: false,
-    };
-    geoJSON(streets, {
-      ...streetOptions,
-      style: (feature) => ({
-        color: "#5c5348",
-        weight: feature?.properties.major ? 1.15 : 0.75,
-        opacity: feature?.properties.major ? 0.42 : 0.26,
-        smoothFactor: 0.65,
-      }),
-    }).addTo(map);
-  }
+  const streetPane = map.createPane("streets");
+  streetPane.style.zIndex = "407";
+  streetPane.style.opacity = "0.8";
+  streetPane.style.pointerEvents = "none";
+  streetPane.setAttribute("aria-hidden", "true");
+  const streetOptions: PolylineOptions & GeoJSONOptions<StreetProperties> = {
+    pane: "streets",
+    renderer: canvas({ pane: "streets" }),
+    interactive: false,
+    style: (feature) => ({
+      color: "#5c5348",
+      weight: feature?.properties.major ? 1.15 : 0.75,
+      opacity: feature?.properties.major ? 0.42 : 0.26,
+      smoothFactor: 0.65,
+    }),
+  };
+  geoJSON(streets, streetOptions).addTo(map);
+  const detailedStreets = streetDetails && attachStreetDetails(map, streetPane, streetDetails, streetOptions);
 
   const outlinePane = map.createPane("neighborhood-outlines");
   outlinePane.style.zIndex = "410";
@@ -408,26 +407,25 @@ export function createNeighborhoodMap(
   };
   resetControl.addTo(map);
 
-  if (streetPane) {
-    const streetsControl = new Control({ position: "topright" });
-    streetsControl.onAdd = () => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "leaflet-control map-button map-streets";
-      button.textContent = "Calles";
-      button.title = "Ocultar calles";
-      button.setAttribute("aria-pressed", "true");
-      button.addEventListener("click", () => {
-        const showStreets = streetPane.hidden;
-        streetPane.hidden = !showStreets;
-        button.title = showStreets ? "Ocultar calles" : "Mostrar calles";
-        button.setAttribute("aria-pressed", String(showStreets));
-      });
-      DomEvent.disableClickPropagation(button);
-      return button;
-    };
-    streetsControl.addTo(map);
-  }
+  const streetsControl = new Control({ position: "topright" });
+  streetsControl.onAdd = () => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "leaflet-control map-button map-streets";
+    button.textContent = "Calles";
+    button.title = "Ocultar calles";
+    button.setAttribute("aria-pressed", "true");
+    button.addEventListener("click", () => {
+      const showStreets = streetPane.hidden;
+      streetPane.hidden = !showStreets;
+      button.title = showStreets ? "Ocultar calles" : "Mostrar calles";
+      button.setAttribute("aria-pressed", String(showStreets));
+      detailedStreets?.update();
+    });
+    DomEvent.disableClickPropagation(button);
+    return button;
+  };
+  streetsControl.addTo(map);
 
   resetView();
   const resizeObserver = new ResizeObserver(() => {
@@ -465,6 +463,7 @@ export function createNeighborhoodMap(
     resetView,
     destroy() {
       resizeObserver.disconnect();
+      detailedStreets?.destroy();
       container.removeEventListener("pointerdown", trackPointerDown, true);
       window.removeEventListener("pointerup", trackPointerEnd, true);
       window.removeEventListener("pointercancel", trackPointerEnd, true);

@@ -4,7 +4,7 @@
 
 Juego en español para localizar barrios y municipios en un mapa mudo. La modalidad «Barrios» abarca 15 ciudades: A Coruña, Barcelona, Bilbao, Donostia / San Sebastián, Gijón, Las Palmas de Gran Canaria, Madrid, Málaga, Murcia, Oviedo, Pamplona, Sevilla, València, Valladolid y Zaragoza.
 
-En «Barrios», las calles aparecen como líneas semitransparentes sin nombres. Las fronteras se dibujan por encima y el botón «Calles», junto al zoom, permite mostrar u ocultar esa capa durante la partida.
+En ambas modalidades, las calles aparecen como líneas semitransparentes sin nombres. Las fronteras se dibujan por encima y el botón «Calles», junto al zoom, permite mostrar u ocultar esa capa durante la partida. En los mapas de municipios se ven las vías principales en la vista general y las calles locales al acercarse.
 
 En «Pueblos y municipios» se puede jugar con los 542 municipios de la Comunitat Valenciana o elegir una de sus tres provincias. También están disponibles Ciudad Real (102 municipios), Cuenca (238) y Canarias (88, con selección por islas). [Recuentos y fuentes](DATA.md)
 
@@ -60,6 +60,6 @@ Para añadir una ciudad, registra su identificador, nombre y fuentes en `src/cit
 - Comunitat Valenciana. Ronda completa de 542 municipios sin repeticiones, recuentos de las tres provincias, cambio de modalidad, selección de València con ratón y toque emulado y repaso de errores.
 - Cuenca. Ronda completa de 238 municipios sin repeticiones, selección por zonas, acierto con ratón y toque emulado y repaso de errores.
 - Ciudad Real. Ronda completa de 102 municipios sin repeticiones, selección por zonas, acierto con ratón y toque emulado y repaso de errores.
-- Calles. Carga de las capas en las 15 ciudades y selección de un barrio al pulsar sobre una calle en València con ratón y toque emulado.
+- Calles. Carga de las capas en las 15 ciudades y selección de un barrio al pulsar sobre una calle en València con ratón y toque emulado. En municipios se comprobó la carga de calles al acercar el mapa y el botón «Calles» en la provincia de Valencia y en Gran Canaria.
 
 La prueba móvil se realizó con emulación. Quedan sin verificar los dispositivos físicos y otros navegadores.

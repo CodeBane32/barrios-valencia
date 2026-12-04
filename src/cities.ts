@@ -1,6 +1,6 @@
 import { additionalCities, overtureSource } from './additional-cities';
 import { inlandProvinces, valencianCommunity, valencianProvinces } from './municipality-maps';
-import type { CityData, CityDefinition, CoastData, NeighborhoodCollection, StreetCollection, WaterCollection } from './types';
+import type { CityData, CityDefinition, CoastData, NeighborhoodCollection, StreetCollection, StreetDetailIndex, WaterCollection } from './types';
 
 export const cities: readonly CityDefinition[] = [
   {
@@ -79,8 +79,9 @@ export function cityTitle(city: CityDefinition): string {
 export async function loadCity(city: CityDefinition, signal: AbortSignal): Promise<CityData> {
   const province = city.municipalities?.scope === 'province' ? city.municipalities : undefined;
   const dataId = province?.dataId ?? city.id;
+  const baseUrl = `${import.meta.env.BASE_URL}data/${dataId}/`;
   async function loadLocal(file: string): Promise<Response> {
-    const response = await fetch(`${import.meta.env.BASE_URL}data/${dataId}/${file}`, { signal });
+    const response = await fetch(`${baseUrl}${file}`, { signal });
     if (!response.ok) throw new Error(`${city.id}/${file}: HTTP ${response.status}`);
     return response;
   }
@@ -95,11 +96,12 @@ export async function loadCity(city: CityDefinition, signal: AbortSignal): Promi
     return collection;
   }
 
-  const [collection, water, coast, streets] = await Promise.all([
+  const [collection, water, coast, streetCollection, detailIndex] = await Promise.all([
     loadCollection<NeighborhoodCollection>('barrios'),
     loadCollection<WaterCollection>('agua'),
     city.coastal ? loadLocal('costa.json').then((response): Promise<CoastData> => response.json()) : undefined,
-    city.municipalities ? undefined : loadCollection<StreetCollection>('calles'),
+    loadCollection<StreetCollection>('calles'),
+    city.municipalities ? loadLocal('calles/indice.json').then((response): Promise<StreetDetailIndex> => response.json()) : undefined,
   ]);
   const neighborhoods = province ? {
     ...collection,
@@ -107,5 +109,11 @@ export async function loadCity(city: CityDefinition, signal: AbortSignal): Promi
   } : collection;
   if (!neighborhoods.features.length) throw new Error(`El mapa de ${city.name} está vacío.`);
 
-  return { city, neighborhoods, water, coast, streets };
+  const streets = province ? {
+    ...streetCollection,
+    features: streetCollection.features.filter(({ properties }) => properties.provinceCode === province.provinceCode),
+  } : streetCollection;
+  const streetDetails = detailIndex && { ...detailIndex, baseUrl: `${baseUrl}calles/`, provinceCode: province?.provinceCode };
+
+  return { city, neighborhoods, water, coast, streets, streetDetails };
 }

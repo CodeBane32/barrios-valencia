@@ -6,7 +6,18 @@ export type NeighborhoodCollection = FeatureCollection<
 >;
 
 export type WaterCollection = FeatureCollection<Polygon | MultiPolygon, { stroke?: boolean }>;
-export type StreetCollection = FeatureCollection<MultiLineString, { major: boolean }>;
+export type StreetProperties = { major: boolean; provinceCode?: string };
+export type StreetCollection = FeatureCollection<MultiLineString, StreetProperties>;
+
+export interface StreetDetailIndex {
+  zoom: number;
+  tiles: Record<string, string[]>;
+}
+
+export interface StreetDetails extends StreetDetailIndex {
+  baseUrl: string;
+  provinceCode?: string;
+}
 
 export interface CoastData {
   boundsByNeighborhood: Record<string, [west: number, south: number, east: number, north: number]>;
@@ -50,6 +61,7 @@ export interface CityData {
   city: CityDefinition;
   neighborhoods: NeighborhoodCollection;
   water: WaterCollection;
-  streets?: StreetCollection;
+  streets: StreetCollection;
+  streetDetails?: StreetDetails;
   coast?: CoastData;
 }
