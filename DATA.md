@@ -212,3 +212,18 @@ python scripts/update-italian-boundaries.py
 python scripts/update-italian-context.py
 pnpm build
 ```
+
+## España
+
+El mapa de **Regiones** incluye las **17 comunidades autónomas y las dos ciudades autónomas**, Ceuta y Melilla. El mapa de **Provincias** incluye las **50 provincias**, con filtros para practicar cada comunidad. La cartografía conserva la posición geográfica de Canarias, Baleares, Ceuta y Melilla. [Relación de provincias del INE](https://www.ine.es/daco/daco42/codmun/cod_provincia.htm) · [Relación de provincias por comunidad](https://www.ine.es/daco/daco42/codmun/cod_ccaa_provincia.htm)
+
+Obra derivada de Unidades Administrativas del IGN, CC BY 4.0, ign.es. Los recintos provinciales y de las ciudades autónomas se cruzan con la relación del INE. Se simplifica la cobertura en conjunto para conservar los bordes compartidos y se agrupan los recintos por comunidad para el mapa de regiones. Los códigos de provincia se rellenan a tres cifras para distinguirlos de los códigos autonómicos en el encuadre costero. El mar, los lagos y las carreteras principales se recortan de Natural Earth a escala 1:10 millones. [Unidades administrativas del IGN](https://api-features.ign.es/collections/administrativeunit) · [Licencia del IGN](https://www.ign.es/resources/licencia/Condiciones_licenciaUso_IGN.pdf) · [Condiciones de Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/)
+
+Para actualizar los mapas nacionales de España con Python y `curl` disponibles:
+
+```sh
+python -m pip install "shapely>=2.1" "pyshp>=3" pyproj
+python scripts/update-spanish-boundaries.py
+python scripts/update_country_context.py espana
+pnpm build
+```

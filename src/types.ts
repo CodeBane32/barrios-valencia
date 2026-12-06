@@ -40,12 +40,15 @@ export interface IslandGroup {
   label: string;
 }
 
+export type CountryId = 'espana' | 'italia';
+export type GameMode = 'regiones' | 'provincias' | 'municipios' | 'barrios';
+
 export interface CityDefinition {
   id: string;
   name: string;
   title?: string;
   municipalities?: { scope: 'community' } | { scope: 'province'; dataId?: string; provinceCode: string };
-  italy?: { level: 'regions' | 'provinces'; regionCode?: string };
+  administrative?: { country: CountryId; level: 'regiones' | 'provincias'; regionCode?: string };
   coastal?: boolean;
   units?: {
     singular: string;

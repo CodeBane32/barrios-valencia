@@ -1,5 +1,5 @@
 import { cities, cityTitle, loadCity } from './cities';
-import { mountGame } from './game';
+import { mountGame, type MapPicker } from './game';
 import type { CityDefinition } from './types';
 import './startup.css';
 
@@ -8,17 +8,17 @@ function start(root: HTMLElement): void {
   let activeRequest: AbortController | undefined;
   let disposeGame: (() => void) | undefined;
 
-  function selectCity(id: string): void {
+  function selectCity(id: string, focusPicker?: MapPicker): void {
     const city = cities.find((item) => item.id === id);
     if (!city) return;
 
     const url = new URL(window.location.href);
     url.searchParams.set('ciudad', city.id);
     window.history.replaceState(null, '', url);
-    void showCity(city, true);
+    void showCity(city, focusPicker);
   }
 
-  async function showCity(city: CityDefinition, focusPicker = false): Promise<void> {
+  async function showCity(city: CityDefinition, focusPicker?: MapPicker): Promise<void> {
     activeRequest?.abort();
     disposeGame?.();
     disposeGame = undefined;
@@ -39,7 +39,7 @@ function start(root: HTMLElement): void {
 
       document.title = cityTitle(city);
       disposeGame = mountGame(root, data, options, selectCity);
-      if (focusPicker) root.querySelector<HTMLSelectElement>('select[name="city"]')?.focus({ preventScroll: true });
+      if (focusPicker) root.querySelector<HTMLSelectElement>(`select[name="${focusPicker}"]`)?.focus({ preventScroll: true });
     } catch (error) {
       if (request.signal.aborted) return;
       console.error(error);

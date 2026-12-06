@@ -1,7 +1,7 @@
-import { citiesByName, cityTitle, defaultCityId, defaultItalyMapId, defaultMunicipalityMapId } from './cities';
-import { italianNationalMaps } from './italian-maps';
+import { citiesByName, cityTitle, countryModeDefaults } from './cities';
+import { countryNames } from './country-maps';
 import { createNeighborhoodMap, QUESTION_OVERVIEW_SCALE } from './map';
-import type { CityData } from './types';
+import type { CityData, CountryId, GameMode } from './types';
 import { groupNeighborhoods } from './zones';
 import './game.css';
 
@@ -28,6 +28,15 @@ interface GameOptions {
   confirmAnswers: boolean;
 }
 
+export type MapPicker = 'country' | 'mode' | 'city';
+
+const modeLabels: Record<GameMode, string> = {
+  regiones: 'Regiones',
+  provincias: 'Provincias',
+  municipios: 'Pueblos y municipios',
+  barrios: 'Barrios',
+};
+
 function shuffle<T>(items: T[]): T[] {
   const result = [...items];
   for (let i = result.length - 1; i > 0; i -= 1) {
@@ -44,12 +53,13 @@ function formatTime(milliseconds: number): string {
   return `${minutesText}:${secondsText}`;
 }
 
-export function mountGame(root: HTMLElement, cityData: CityData, options: GameOptions, onCityChange: (id: string) => void): () => void {
+export function mountGame(root: HTMLElement, cityData: CityData, options: GameOptions, onCityChange: (id: string, focus: MapPicker) => void): () => void {
   const { city, neighborhoods: data } = cityData;
   const singular = city.units?.singular ?? 'barrio';
   const plural = city.units?.plural ?? 'barrios';
   const feminine = city.units?.feminine === true;
-  const mode = city.italy ? 'italia' : city.municipalities ? 'municipios' : 'barrios';
+  const country = city.administrative?.country ?? 'espana';
+  const mode = city.administrative?.level ?? (city.municipalities ? 'municipios' : 'barrios');
   const pluralHeading = plural[0].toUpperCase() + plural.slice(1);
   const countText = (count: number): string => `${count} ${count === 1 ? singular : plural}`;
   const neighborhoods = data.features.map((feature) => feature.properties);
@@ -57,13 +67,16 @@ export function mountGame(root: HTMLElement, cityData: CityData, options: GameOp
   const zones = groupNeighborhoods(data, city.zoneCut, city.islandGroups).filter(({ neighborhoodIds }) => neighborhoodIds.size);
   const mapOptions = (maps: typeof citiesByName): string => maps.map(({ id, name }) =>
     `<option value="${id}"${id === city.id ? ' selected' : ''}>${name}</option>`).join('');
-  const mapPickerOptions = mode === 'italia'
-    ? `<optgroup label="Toda Italia">${mapOptions(italianNationalMaps)}</optgroup>
-       <optgroup label="Provincias por región">${mapOptions(citiesByName.filter(({ italy }) => italy?.regionCode))}</optgroup>`
-    : mode === 'municipios'
-      ? `<optgroup label="Comunidades autónomas">${mapOptions(citiesByName.filter(({ municipalities }) => municipalities?.scope === 'community'))}</optgroup>
-         <optgroup label="Provincias">${mapOptions(citiesByName.filter(({ municipalities }) => municipalities?.scope === 'province'))}</optgroup>`
-      : mapOptions(citiesByName.filter(({ municipalities, italy }) => !municipalities && !italy));
+  const administrativeMaps = citiesByName.filter(({ administrative }) => administrative?.country === country && administrative.level === mode);
+  const mapPickerOptions = {
+    regiones: mapOptions(administrativeMaps),
+    provincias: `${mapOptions(administrativeMaps.filter(({ administrative }) => !administrative?.regionCode))}
+      <optgroup label="${country === 'espana' ? 'Por comunidad autónoma' : 'Por región'}">${mapOptions(administrativeMaps.filter(({ administrative }) => administrative?.regionCode))}</optgroup>`,
+    municipios: `<optgroup label="Comunidades autónomas">${mapOptions(citiesByName.filter(({ municipalities }) => municipalities?.scope === 'community'))}</optgroup>
+      <optgroup label="Provincias">${mapOptions(citiesByName.filter(({ municipalities }) => municipalities?.scope === 'province'))}</optgroup>`,
+    barrios: mapOptions(citiesByName.filter(({ municipalities, administrative }) => !municipalities && !administrative)),
+  }[mode];
+  const mapPickerLabel = { regiones: 'Mapa', provincias: 'Ámbito de la partida', municipios: 'Comunidad o provincia', barrios: 'Ciudad' }[mode];
 
   root.innerHTML = `
     <main class="neighborhood-game" data-screen="intro">
@@ -80,14 +93,18 @@ export function mountGame(root: HTMLElement, cityData: CityData, options: GameOp
               <p>${city.units?.description ?? 'Elige las zonas de la partida y localiza sus barrios en el mapa.'}</p>
             </div>
             <div class="setup-controls">
-              <label class="city-picker">Modalidad
-                <select name="mode">
-                  <option value="barrios"${mode === 'barrios' ? ' selected' : ''}>Barrios</option>
-                  <option value="municipios"${mode === 'municipios' ? ' selected' : ''}>Pueblos y municipios</option>
-                  <option value="italia"${mode === 'italia' ? ' selected' : ''}>Italia</option>
+              <label class="city-picker">País
+                <select name="country">
+                  ${Object.entries(countryNames).map(([id, name]) => `<option value="${id}"${id === country ? ' selected' : ''}>${name}</option>`).join('')}
                 </select>
               </label>
-              <label class="city-picker">${mode === 'italia' ? 'Mapa de Italia' : mode === 'municipios' ? 'Comunidad o provincia' : 'Ciudad'}
+              <label class="city-picker">Modalidad
+                <select name="mode">
+                  ${Object.entries(modeLabels).filter(([id]) => countryModeDefaults[country][id as GameMode])
+                    .map(([id, name]) => `<option value="${id}"${id === mode ? ' selected' : ''}>${name}</option>`).join('')}
+                </select>
+              </label>
+              <label class="city-picker"${mode === 'regiones' ? ' hidden' : ''}>${mapPickerLabel}
                 <select name="city">
                   ${mapPickerOptions}
                 </select>
@@ -207,6 +224,7 @@ export function mountGame(root: HTMLElement, cityData: CityData, options: GameOp
   const startButton = element<HTMLButtonElement>('[data-action="start"]');
   const zoneSummary = element('.zone-summary');
   const zoneOptions = Array.from(root.querySelectorAll<HTMLInputElement>('input[name="zone"]'));
+  const countryPicker = element<HTMLSelectElement>('select[name="country"]');
   const cityPicker = element<HTMLSelectElement>('select[name="city"]');
   const modePicker = element<HTMLSelectElement>('select[name="mode"]');
   const confirmOption = element<HTMLInputElement>('input[name="confirm-answer"]');
@@ -223,9 +241,16 @@ export function mountGame(root: HTMLElement, cityData: CityData, options: GameOp
 
   const map = createNeighborhoodMap(element('.game-map'), cityData, selectAnswer);
   map.setSelectionEnabled(false);
-  cityPicker.addEventListener('change', () => onCityChange(cityPicker.value));
-  modePicker.addEventListener('change', () =>
-    onCityChange(modePicker.value === 'italia' ? defaultItalyMapId : modePicker.value === 'municipios' ? defaultMunicipalityMapId : defaultCityId));
+  countryPicker.addEventListener('change', () => {
+    const defaults = countryModeDefaults[countryPicker.value as CountryId];
+    onCityChange(defaults[mode] ?? defaults.regiones, 'mode');
+  });
+  cityPicker.addEventListener('change', () => onCityChange(cityPicker.value, 'city'));
+  modePicker.addEventListener('change', () => {
+    const nextMode = modePicker.value as GameMode;
+    const id = countryModeDefaults[country][nextMode];
+    if (id) onCityChange(id, nextMode === 'regiones' ? 'mode' : 'city');
+  });
   confirmOption.addEventListener('change', () => { options.confirmAnswers = confirmOption.checked; });
 
   function updateZoneSelection(): void {

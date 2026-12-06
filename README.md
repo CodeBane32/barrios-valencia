@@ -2,13 +2,15 @@
 
 [Jugar en GitHub Pages](https://codebane32.github.io/barrios-valencia/)
 
-Juego en español para localizar barrios y municipios en un mapa mudo. La modalidad «Barrios» abarca 15 ciudades: A Coruña, Barcelona, Bilbao, Donostia / San Sebastián, Gijón, Las Palmas de Gran Canaria, Madrid, Málaga, Murcia, Oviedo, Pamplona, Sevilla, València, Valladolid y Zaragoza.
+Juego en español para localizar divisiones administrativas en un mapa mudo. Elige primero «España» o «Italia» en «País» y después una modalidad.
 
-Las calles aparecen como líneas semitransparentes sin nombres. Las fronteras se dibujan por encima y el botón «Calles», junto al zoom, permite mostrar u ocultar esa capa durante la partida. En los mapas de municipios se ven las vías principales en la vista general y las calles locales al acercarse. Italia muestra la red de carreteras principales.
+Las calles aparecen como líneas semitransparentes sin nombres. Las fronteras se dibujan por encima y el botón «Calles», junto al zoom, permite mostrar u ocultar esa capa durante la partida. En los mapas de municipios se ven las vías principales en la vista general y las calles locales al acercarse. Los mapas de regiones y provincias muestran la red de carreteras principales.
 
-En «Pueblos y municipios» se puede jugar con los 542 municipios de la Comunitat Valenciana o elegir una de sus tres provincias. También están disponibles Ciudad Real (102 municipios), Cuenca (238), Guadalajara (288) y Canarias (88, con selección por islas). [Recuentos y fuentes](DATA.md)
+En España, «Regiones» incluye las 17 comunidades autónomas y las ciudades autónomas de Ceuta y Melilla. «Provincias» incluye las 50 provincias y permite practicar una comunidad cada vez. [Fuentes de los mapas nacionales de España](DATA.md#españa)
 
-En «Italia» puedes localizar sus 20 regiones o sus 110 provincias y unidades equivalentes en todo el país. El selector «Provincias por región» permite practicar cada región por separado. Los nombres se muestran tal como aparecen en el Istat. [Fuentes de los mapas italianos](DATA.md#italia)
+En «Pueblos y municipios» se puede jugar con los 542 municipios de la Comunitat Valenciana o elegir una de sus tres provincias. También están disponibles Ciudad Real (102 municipios), Cuenca (238), Guadalajara (288) y Canarias (88, con selección por islas). En «Barrios» se puede elegir entre 15 ciudades españolas. [Recuentos y fuentes](DATA.md)
+
+En Italia, «Regiones» incluye sus 20 regiones y «Provincias» sus 110 provincias y unidades equivalentes. En la modalidad provincial puedes elegir todo el país o una región en «Ámbito de la partida». Los nombres se muestran tal como aparecen en el Istat. [Fuentes de los mapas italianos](DATA.md#italia)
 
 Elige una o varias zonas antes de empezar. El mapa encuadra las divisiones elegidas y atenúa las restantes. «Nueva partida» conserva la selección y «Cambiar mapa o zonas» vuelve al selector.
 
@@ -66,6 +68,7 @@ Para añadir una ciudad, registra su identificador, nombre y fuentes en `src/cit
 - Ciudad Real. Ronda completa de 102 municipios sin repeticiones, selección por zonas, acierto con ratón y toque emulado y repaso de errores.
 - Guadalajara. Ronda completa de 288 municipios sin repeticiones, cuatro zonas de 72, calles al acercar el mapa, acierto con ratón y toque emulado y repaso de errores.
 - Italia. Rondas completas con 20 regiones y 110 unidades provinciales sin repeticiones, recuento en los 20 filtros regionales, confirmación y selección de Sicilia con ratón y Cagliari con toque emulado.
+- España. Rondas completas con 19 comunidades y ciudades autónomas y 50 provincias sin repeticiones. Se comprobaron los 17 filtros autonómicos, el selector de país y los enlaces existentes en escritorio y móvil emulado.
 - Calles. Carga de las capas en las 15 ciudades y selección de un barrio al pulsar sobre una calle en València con ratón y toque emulado. En municipios se comprobó la carga de calles al acercar el mapa y el botón «Calles» en la provincia de Valencia y en Gran Canaria.
 
 La prueba móvil se realizó con emulación. Quedan sin verificar los dispositivos físicos y otros navegadores.

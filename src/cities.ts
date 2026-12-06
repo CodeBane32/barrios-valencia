@@ -1,7 +1,7 @@
 import { additionalCities, overtureSource } from './additional-cities';
-import { italianNationalMaps, italianProvincialRegions, italianRegionMap } from './italian-maps';
+import { nationalMaps } from './country-maps';
 import { inlandProvinces, valencianCommunity, valencianProvinces } from './municipality-maps';
-import type { CityData, CityDefinition, CoastData, NeighborhoodCollection, StreetCollection, StreetDetailIndex, WaterCollection } from './types';
+import type { CityData, CityDefinition, CoastData, CountryId, GameMode, NeighborhoodCollection, StreetCollection, StreetDetailIndex, WaterCollection } from './types';
 
 export const cities: readonly CityDefinition[] = [
   {
@@ -66,14 +66,14 @@ export const cities: readonly CityDefinition[] = [
   valencianCommunity,
   ...valencianProvinces,
   ...inlandProvinces,
-  ...italianNationalMaps,
-  ...italianProvincialRegions,
+  ...nationalMaps,
 ];
 
 export const citiesByName = [...cities].sort((a, b) => a.name.localeCompare(b.name, 'es'));
-export const defaultCityId = cities[0].id;
-export const defaultMunicipalityMapId = valencianCommunity.id;
-export const defaultItalyMapId = italianRegionMap.id;
+export const countryModeDefaults: Record<CountryId, { regiones: string } & Partial<Record<GameMode, string>>> = {
+  espana: { regiones: 'espana-regiones', provincias: 'espana-provincias', municipios: valencianCommunity.id, barrios: cities[0].id },
+  italia: { regiones: 'italia-regiones', provincias: 'italia-provincias' },
+};
 
 export function cityTitle(city: CityDefinition): string {
   const units = city.units?.plural ?? 'barrios';
@@ -82,8 +82,8 @@ export function cityTitle(city: CityDefinition): string {
 
 export async function loadCity(city: CityDefinition, signal: AbortSignal): Promise<CityData> {
   const province = city.municipalities?.scope === 'province' ? city.municipalities : undefined;
-  const regionCode = city.italy?.regionCode;
-  const dataId = city.italy ? 'italia' : province?.dataId ?? city.id;
+  const regionCode = city.administrative?.regionCode;
+  const dataId = city.administrative?.country ?? province?.dataId ?? city.id;
   const baseUrl = `${import.meta.env.BASE_URL}data/${dataId}/`;
   async function loadLocal(file: string): Promise<Response> {
     const response = await fetch(`${baseUrl}${file}`, { signal });
@@ -102,7 +102,7 @@ export async function loadCity(city: CityDefinition, signal: AbortSignal): Promi
   }
 
   const [collection, water, coast, streetCollection, detailIndex] = await Promise.all([
-    loadCollection<NeighborhoodCollection>(city.italy?.level === 'provinces' ? 'provincias' : 'barrios'),
+    loadCollection<NeighborhoodCollection>(city.administrative?.level === 'provincias' ? 'provincias' : 'barrios'),
     loadCollection<WaterCollection>('agua'),
     city.coastal ? loadLocal('costa.json').then((response): Promise<CoastData> => response.json()) : undefined,
     loadCollection<StreetCollection>('calles'),
