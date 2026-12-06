@@ -197,3 +197,18 @@ python scripts/update_ign_municipalities.py guadalajara-provincia
 python scripts/update-coast.py ciudad-real-provincia cuenca-provincia guadalajara-provincia
 pnpm build
 ```
+
+## Italia
+
+Los mapas contienen las **20 regiones** y las **110 unidades de nivel provincial** del Istat a 1 de enero de 2026. El nivel provincial reúne provincias, provincias autónomas, ciudades metropolitanas, consorcios municipales y unidades estadísticas equivalentes. Los mapas nacionales y los filtros por región incluyen la reorganización de Cerdeña de 2026. [Cartografía oficial del Istat](https://www.istat.it/notizia/confini-delle-unita-amministrative-a-fini-statistici-al-1-gennaio-2018-2/) · [Clasificación y reorganización de Cerdeña](https://www.istat.it/classificazione/codici-dei-comuni-delle-province-e-delle-regioni/)
+
+Se utiliza el shapefile generalizado bajo CC BY 4.0. Las regiones conservan `COD_REG` y `DEN_REG`. Las provincias conservan `COD_UTS`, `DEN_UTS` y su código de región. El proceso reproyecta a WGS 84, simplifica los límites compartidos cuando la cobertura lo permite y genera el catálogo del selector regional. El mar, los lagos y las carreteras principales proceden de Natural Earth a escala 1:10 millones, con ficheros locales recortados al área del mapa. [Licencia del Istat](https://www.istat.it/dati/open-data/) · [Condiciones de Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/)
+
+Para actualizar la cartografía italiana con Python y `curl` disponibles:
+
+```sh
+python -m pip install "shapely>=2.1" "pyshp>=3" pyproj
+python scripts/update-italian-boundaries.py
+python scripts/update-italian-context.py
+pnpm build
+```

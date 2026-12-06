@@ -2,11 +2,11 @@ import type { FeatureCollection, MultiLineString, MultiPolygon, Polygon } from '
 
 export type NeighborhoodCollection = FeatureCollection<
   Polygon | MultiPolygon,
-  { id: string; nombre: string; island?: string }
+  { id: string; nombre: string; island?: string; regionCode?: string }
 >;
 
 export type WaterCollection = FeatureCollection<Polygon | MultiPolygon, { stroke?: boolean }>;
-export type StreetProperties = { major: boolean; provinceCode?: string };
+export type StreetProperties = { major: boolean; provinceCode?: string; regionCode?: string };
 export type StreetCollection = FeatureCollection<MultiLineString, StreetProperties>;
 
 export interface StreetDetailIndex {
@@ -45,11 +45,13 @@ export interface CityDefinition {
   name: string;
   title?: string;
   municipalities?: { scope: 'community' } | { scope: 'province'; dataId?: string; provinceCode: string };
+  italy?: { level: 'regions' | 'provinces'; regionCode?: string };
   coastal?: boolean;
   units?: {
     singular: string;
     plural: string;
     description: string;
+    feminine?: boolean;
   };
   overview?: CityOverview;
   zoneCut?: ZoneCut;

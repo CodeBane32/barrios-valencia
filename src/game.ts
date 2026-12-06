@@ -1,4 +1,5 @@
-import { citiesByName, cityTitle, defaultCityId, defaultMunicipalityMapId } from './cities';
+import { citiesByName, cityTitle, defaultCityId, defaultItalyMapId, defaultMunicipalityMapId } from './cities';
+import { italianNationalMaps } from './italian-maps';
 import { createNeighborhoodMap, QUESTION_OVERVIEW_SCALE } from './map';
 import type { CityData } from './types';
 import { groupNeighborhoods } from './zones';
@@ -47,19 +48,28 @@ export function mountGame(root: HTMLElement, cityData: CityData, options: GameOp
   const { city, neighborhoods: data } = cityData;
   const singular = city.units?.singular ?? 'barrio';
   const plural = city.units?.plural ?? 'barrios';
-  const municipalityMode = Boolean(city.municipalities);
+  const feminine = city.units?.feminine === true;
+  const mode = city.italy ? 'italia' : city.municipalities ? 'municipios' : 'barrios';
   const pluralHeading = plural[0].toUpperCase() + plural.slice(1);
+  const countText = (count: number): string => `${count} ${count === 1 ? singular : plural}`;
   const neighborhoods = data.features.map((feature) => feature.properties);
   const neighborhoodsById = new Map(neighborhoods.map((neighborhood) => [neighborhood.id, neighborhood]));
-  const zones = groupNeighborhoods(data, city.zoneCut, city.islandGroups);
+  const zones = groupNeighborhoods(data, city.zoneCut, city.islandGroups).filter(({ neighborhoodIds }) => neighborhoodIds.size);
   const mapOptions = (maps: typeof citiesByName): string => maps.map(({ id, name }) =>
     `<option value="${id}"${id === city.id ? ' selected' : ''}>${name}</option>`).join('');
+  const mapPickerOptions = mode === 'italia'
+    ? `<optgroup label="Toda Italia">${mapOptions(italianNationalMaps)}</optgroup>
+       <optgroup label="Provincias por región">${mapOptions(citiesByName.filter(({ italy }) => italy?.regionCode))}</optgroup>`
+    : mode === 'municipios'
+      ? `<optgroup label="Comunidades autónomas">${mapOptions(citiesByName.filter(({ municipalities }) => municipalities?.scope === 'community'))}</optgroup>
+         <optgroup label="Provincias">${mapOptions(citiesByName.filter(({ municipalities }) => municipalities?.scope === 'province'))}</optgroup>`
+      : mapOptions(citiesByName.filter(({ municipalities, italy }) => !municipalities && !italy));
 
   root.innerHTML = `
     <main class="neighborhood-game" data-screen="intro">
       <header class="game-header">
         <h1>${cityTitle(city)}</h1>
-        <p>Aprende a localizar los ${plural} en el mapa, uno a uno.</p>
+        <p>Aprende a localizar ${feminine ? 'las' : 'los'} ${plural} en el mapa, ${feminine ? 'una a una' : 'uno a uno'}.</p>
       </header>
 
       <div class="game-layout">
@@ -72,25 +82,23 @@ export function mountGame(root: HTMLElement, cityData: CityData, options: GameOp
             <div class="setup-controls">
               <label class="city-picker">Modalidad
                 <select name="mode">
-                  <option value="barrios"${municipalityMode ? '' : ' selected'}>Barrios</option>
-                  <option value="municipios"${municipalityMode ? ' selected' : ''}>Pueblos y municipios</option>
+                  <option value="barrios"${mode === 'barrios' ? ' selected' : ''}>Barrios</option>
+                  <option value="municipios"${mode === 'municipios' ? ' selected' : ''}>Pueblos y municipios</option>
+                  <option value="italia"${mode === 'italia' ? ' selected' : ''}>Italia</option>
                 </select>
               </label>
-              <label class="city-picker">${municipalityMode ? 'Comunidad o provincia' : 'Ciudad'}
+              <label class="city-picker">${mode === 'italia' ? 'Mapa de Italia' : mode === 'municipios' ? 'Comunidad o provincia' : 'Ciudad'}
                 <select name="city">
-                  ${municipalityMode
-                    ? `<optgroup label="Comunidades autónomas">${mapOptions(citiesByName.filter(({ municipalities }) => municipalities?.scope === 'community'))}</optgroup>
-                       <optgroup label="Provincias">${mapOptions(citiesByName.filter(({ municipalities }) => municipalities?.scope === 'province'))}</optgroup>`
-                    : mapOptions(citiesByName.filter(({ municipalities }) => !municipalities))}
+                  ${mapPickerOptions}
                 </select>
               </label>
-              <fieldset class="zone-picker">
+              <fieldset class="zone-picker"${zones.length > 1 ? '' : ' hidden'}>
                 <legend>${city.islandGroups ? 'Islas de la partida' : 'Zonas de juego'}</legend>
                 <div class="zone-grid">
                   ${zones.map(({ id, label, neighborhoodIds }) => `
                     <label class="zone-option">
                       <input type="checkbox" name="zone" value="${id}" checked>
-                      <span>${label}<small>${neighborhoodIds.size} ${plural}</small></span>
+                      <span>${label}<small>${countText(neighborhoodIds.size)}</small></span>
                     </label>
                   `).join('')}
                 </div>
@@ -113,7 +121,7 @@ export function mountGame(root: HTMLElement, cityData: CityData, options: GameOp
             </div>
             <progress class="round-progress" aria-label="Preguntas respondidas" value="0" max="1"></progress>
             <div class="round-prompt">
-              <p class="game-label">Localiza este ${singular}</p>
+              <p class="game-label">Localiza ${feminine ? 'esta' : 'este'} ${singular}</p>
               <h2 data-role="question" tabindex="-1" aria-live="polite" aria-atomic="true"></h2>
             </div>
             <div class="round-status" role="status" aria-atomic="true"></div>
@@ -160,7 +168,7 @@ export function mountGame(root: HTMLElement, cityData: CityData, options: GameOp
           <footer class="map-footer">
             <div class="map-legend" aria-label="Colores de corrección">
               <span class="legend-correct">Acierto</span>
-              <span class="legend-incorrect">${pluralHeading} revelados</span>
+              <span class="legend-incorrect">${pluralHeading} ${feminine ? 'reveladas' : 'revelados'}</span>
             </div>
             <span class="map-sources">
               ${city.attribution.map(({ href, label }) => `<a href="${href}" target="_blank" rel="noopener noreferrer">${label}</a>`).join(' · ')}
@@ -203,7 +211,7 @@ export function mountGame(root: HTMLElement, cityData: CityData, options: GameOp
   const modePicker = element<HTMLSelectElement>('select[name="mode"]');
   const confirmOption = element<HTMLInputElement>('input[name="confirm-answer"]');
 
-  element('[data-role="map-count"]').textContent = `${neighborhoods.length} ${plural}`;
+  element('[data-role="map-count"]').textContent = countText(neighborhoods.length);
 
   let round: Round | null = null;
   let awaitingAnswer = false;
@@ -217,7 +225,7 @@ export function mountGame(root: HTMLElement, cityData: CityData, options: GameOp
   map.setSelectionEnabled(false);
   cityPicker.addEventListener('change', () => onCityChange(cityPicker.value));
   modePicker.addEventListener('change', () =>
-    onCityChange(modePicker.value === 'municipios' ? defaultMunicipalityMapId : defaultCityId));
+    onCityChange(modePicker.value === 'italia' ? defaultItalyMapId : modePicker.value === 'municipios' ? defaultMunicipalityMapId : defaultCityId));
   confirmOption.addEventListener('change', () => { options.confirmAnswers = confirmOption.checked; });
 
   function updateZoneSelection(): void {
@@ -231,7 +239,7 @@ export function mountGame(root: HTMLElement, cityData: CityData, options: GameOp
     selectedNeighborhoods = neighborhoods.filter(({ id }) => chosenIds.has(id));
     const count = selectedNeighborhoods.length;
     startButton.disabled = count === 0;
-    zoneSummary.textContent = count ? `${count} ${plural} en la partida` :
+    zoneSummary.textContent = count ? `${countText(count)} en la partida` :
       city.islandGroups ? 'Elige al menos una isla' : 'Elige al menos una zona';
     map.setNeighborhoods(chosenIds);
   }
@@ -378,7 +386,7 @@ export function mountGame(root: HTMLElement, cityData: CityData, options: GameOp
     feedback.dataset.outcome = correct ? 'correct' : 'incorrect';
     feedback.textContent = correct
       ? 'Correcto'
-      : `Has señalado ${selected.nombre}. El ${singular} correcto es ${expected.nombre}.`;
+      : `Has señalado ${selected.nombre}. ${feminine ? `La ${singular} correcta` : `El ${singular} correcto`} es ${expected.nombre}.`;
     showMapFeedback(activeRound, expected.id, correct ? undefined : selected.id);
 
     const feedbackDuration = correct ? 1050 : 2200;
@@ -448,7 +456,7 @@ export function mountGame(root: HTMLElement, cityData: CityData, options: GameOp
     if (round) startRound(round.mistakes.map(({ expected }) => expected));
   });
   element('.zone-picker').addEventListener('change', updateZoneSelection);
-  zoneSummary.textContent = `${selectedNeighborhoods.length} ${plural} en la partida`;
+  zoneSummary.textContent = `${countText(selectedNeighborhoods.length)} en la partida`;
 
   return () => {
     document.removeEventListener('fullscreenchange', onFullscreenChange);
