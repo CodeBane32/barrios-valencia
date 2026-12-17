@@ -382,6 +382,7 @@ export function mountGame(root: HTMLElement, cityData: CityData, options: GameOp
     const activeRound = round;
     const selected = neighborhoodsById.get(id);
     if (!activeRound || !awaitingAnswer || !selected) return;
+    if (activeRound.correctIds.has(id) || activeRound.mistakes.some(({ expected }) => expected.id === id)) return;
 
     if (options.confirmAnswers) {
       if (pendingAnswer?.id === id) return;

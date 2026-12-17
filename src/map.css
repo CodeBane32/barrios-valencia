@@ -87,7 +87,7 @@
   pointer-events: none;
 }
 
-.neighborhood-map .neighborhood-inactive {
+.neighborhood-map :is(.neighborhood-inactive, .neighborhood-solved, .neighborhood-revealed) {
   cursor: inherit;
 }
 
